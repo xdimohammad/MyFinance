@@ -1,455 +1,468 @@
+
 <!DOCTYPE html>
 <html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6C8FE5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <head>
-    <meta charset="UTF-8">
-    <title>MyFinance</title>
-    <link rel="stylesheet" href="./style.css">
+  <title>MyFinance</title>
+  <meta name="description" content="MyFinance - Personal Finance Management">
 
-  </head>
-    
-  <body>
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
+
+  <!-- Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
   <!-- LOGIN PAGE -->
-<div class="login-page" id="loginPage">
-  <div class="login-container">
-    <div class="login-brand">
-      <div class="brand-icon">M</div>
-      <h1>MyFinance<span>.</span></h1>
-      <p>PERSONAL FINANCE MANAGEMENT</p>
-    </div>
-
-    <div class="login-content">
-      <h2 id="authHeading">Welcome Back!</h2>
-      <p class="login-subtitle" id="authSubtitle">
-        Sign in to manage your finances.
-      </p>
-
-      <form id="loginForm">
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="email" placeholder="Enter your email" required autocomplete="email">
-        </div>
-
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="password" placeholder="Enter your password" required minlength="6" autocomplete="current-password">
-        </div>
-
-        <button type="submit" class="login-button" id="authSubmitButton">
-          Sign In
-        </button>
-      </form>
-
-      <p id="authMessage" role="status" aria-live="polite"></p>
-
-      <p class="auth-switch-text">
-        <span id="authSwitchPrompt">Don't have an account?</span>
-        <button type="button" id="authModeToggle">
-          Create Account
-        </button>
-      </p>
-
-      <p class="login-footer">
-        Securely manage your money, your way.
-      </p>
-    </div>
-  </div>
-</div>
-
-<!-- MAIN DASHBOARD -->
-<div class="dashboard-page hidden" id="dashboardPage">
-
-  <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="sidebar-logo">M</div>
-      <span>MyFinance<span class="green-dot">.</span></span>
-    </div>
-
-    <p class="nav-heading">WORKSPACE</p>
-
-    <nav class="sidebar-nav">
-      <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
-      <button class="nav-link" data-page="transactions"><span>⇄</span> Transactions</button>
-      <button class="nav-link" data-page="commitments"><span>☑</span> Commitments</button>
-      <button class="nav-link" data-page="reports"><span>▤</span> Reports</button>
-      <button class="nav-link" data-page="budgets"><span>◫</span> Budgets</button>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="user-avatar">M</div>
-      <div class="user-info">
-        <strong>My Account</strong>
-        <small id="userEmail">user@example.com</small>
-      </div>
-      <button id="logoutButton" title="Sign out">↪</button>
-    </div>
-  </aside>
-
-  <main class="main-content">
-
-    <header class="dashboard-header">
-      <div>
-        <p class="header-subtitle">YOUR FINANCIAL OVERVIEW</p>
-        <h1 id="pageHeading">Dashboard</h1>
-      </div>
-      <div class="header-date" id="currentDate"></div>
-    </header>
-
-    <!-- DASHBOARD VIEW -->
-    <section class="content-page active" id="dashboardView">
-      <div class="summary-grid">
-
-        <div class="summary-card">
-          <div class="summary-top"><span>Current Balance</span><span class="summary-icon blue">◈</span></div>
-          <h2 id="currentBalance">RM 0.00</h2>
-          <p>Available balance</p>
-        </div>
-
-        <div class="summary-card">
-          <div class="summary-top"><span>Income This Month</span><span class="summary-icon green">↗</span></div>
-          <h2 id="monthlyIncome">RM 0.00</h2>
-          <p>Salary & other income</p>
-        </div>
-
-        <div class="summary-card">
-          <div class="summary-top"><span>Expenses This Month</span><span class="summary-icon red">↘</span></div>
-          <h2 id="monthlyExpenses">RM 0.00</h2>
-          <p>Total spending</p>
-        </div>
-
-        <div class="summary-card">
-          <div class="summary-top"><span>Unpaid Commitments</span><span class="summary-icon orange">◷</span></div>
-          <h2 id="unpaidCommitments">RM 0.00</h2>
-          <p>Remaining payments</p>
-        </div>
+  <div class="login-page" id="loginPage">
+    <div class="login-container">
+      <div class="login-brand">
+        <div class="brand-icon">M</div>
+        <h1>MyFinance<span>.</span></h1>
+        <p>PERSONAL FINANCE MANAGEMENT</p>
       </div>
 
-      <div class="dashboard-grid">
-        <div class="dashboard-card">
-          <div class="card-heading">
-            <h3>Quick Add Transaction</h3>
-            <span>Record your money movement</span>
+      <div class="login-content">
+        <h2 id="authHeading">Welcome Back!</h2>
+        <p class="login-subtitle" id="authSubtitle">
+          Sign in to manage your finances.
+        </p>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" required autocomplete="email">
           </div>
 
-          <form id="transactionForm" class="transaction-form">
-            <div class="form-group">
-              <label>Transaction Type</label>
-              <select id="transactionType">
-                <option value="expense">Expense</option>
-                <option value="income">Income</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required minlength="6" autocomplete="current-password">
+          </div>
 
-            <div class="form-group">
-              <label>Amount (RM)</label>
-              <input type="number" id="transactionAmount" min="0.01" step="0.01" placeholder="0.00" required>
-            </div>
+          <button type="submit" class="login-button" id="authSubmitButton">
+            Sign In
+          </button>
+        </form>
 
-            <div class="form-group">
-              <label>Category</label>
-              <select id="transactionCategory">
-                <option>Food & Dining</option>
-                <option>Transport</option>
-                <option>Housing</option>
-                <option>Bills & Utilities</option>
-                <option>Shopping</option>
-                <option>Healthcare</option>
-                <option>Entertainment</option>
-                <option>Salary</option>
-                <option>Other Income</option>
-                <option>Other</option>
-              </select>
-            </div>
+        <p id="authMessage" role="status" aria-live="polite"></p>
 
-            <div class="form-group">
-              <label>Date</label>
-              <input type="date" id="transactionDate" required>
-            </div>
+        <p class="auth-switch-text">
+          <span id="authSwitchPrompt">Don't have an account?</span>
+          <button type="button" id="authModeToggle">Create Account</button>
+        </p>
 
-            <div class="form-group full-width">
-              <label>Description</label>
-              <input type="text" id="transactionDescription" placeholder="Enter description..." required>
-            </div>
+        <p class="login-footer">
+          Securely manage your money, your way.
+        </p>
+      </div>
+    </div>
+  </div>
 
-            <button type="submit" class="action-button full-width">+ Add Transaction</button>
-          </form>
+  <!-- MAIN DASHBOARD -->
+  <div class="dashboard-page hidden" id="dashboardPage">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">M</div>
+        <span>MyFinance<span class="green-dot">.</span></span>
+      </div>
+
+      <p class="nav-heading">WORKSPACE</p>
+
+      <nav class="sidebar-nav">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-link" data-page="transactions"><span>⇄</span> Transactions</button>
+        <button class="nav-link" data-page="commitments"><span>☑</span> Commitments</button>
+        <button class="nav-link" data-page="reports"><span>▤</span> Reports</button>
+        <button class="nav-link" data-page="budgets"><span>◫</span> Budgets</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-avatar">M</div>
+        <div class="user-info">
+          <strong>My Account</strong>
+          <small id="userEmail">user@example.com</small>
+        </div>
+        <button id="logoutButton" title="Sign out">↪</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="dashboard-header">
+        <div>
+          <p class="header-subtitle">YOUR FINANCIAL OVERVIEW</p>
+          <h1 id="pageHeading">Dashboard</h1>
+        </div>
+        <div class="header-date" id="currentDate"></div>
+      </header>
+
+      <!-- DASHBOARD VIEW -->
+      <section class="content-page active" id="dashboardView">
+        <div class="summary-grid">
+
+          <div class="summary-card">
+            <div class="summary-top"><span>Current Balance</span><span class="summary-icon blue">◈</span></div>
+            <h2 id="currentBalance">RM 0.00</h2>
+            <p>Available balance</p>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-top"><span>Income This Month</span><span class="summary-icon green">↗</span></div>
+            <h2 id="monthlyIncome">RM 0.00</h2>
+            <p>Salary & other income</p>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-top"><span>Expenses This Month</span><span class="summary-icon red">↘</span></div>
+            <h2 id="monthlyExpenses">RM 0.00</h2>
+            <p>Total spending</p>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-top"><span>Unpaid Commitments</span><span class="summary-icon orange">◷</span></div>
+            <h2 id="unpaidCommitments">RM 0.00</h2>
+            <p>Remaining payments</p>
+          </div>
         </div>
 
+        <div class="dashboard-grid">
+          <div class="dashboard-card">
+            <div class="card-heading">
+              <h3>Quick Add Transaction</h3>
+              <span>Record your money movement</span>
+            </div>
+
+            <form id="transactionForm" class="transaction-form">
+              <div class="form-group">
+                <label>Transaction Type</label>
+                <select id="transactionType">
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Amount (RM)</label>
+                <input type="number" id="transactionAmount" min="0.01" step="0.01" placeholder="0.00" required>
+              </div>
+
+              <div class="form-group">
+                <label>Category</label>
+                <select id="transactionCategory">
+                  <option>Food & Dining</option>
+                  <option>Transport</option>
+                  <option>Housing</option>
+                  <option>Bills & Utilities</option>
+                  <option>Shopping</option>
+                  <option>Healthcare</option>
+                  <option>Entertainment</option>
+                  <option>Salary</option>
+                  <option>Other Income</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="transactionDate" required>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Description</label>
+                <input type="text" id="transactionDescription" placeholder="Enter description..." required>
+              </div>
+
+              <button type="submit" class="action-button full-width">+ Add Transaction</button>
+            </form>
+          </div>
+
+          <div class="dashboard-card">
+            <div class="card-heading">
+              <h3>Monthly Commitments</h3>
+              <span>Tick when paid</span>
+            </div>
+            <div id="dashboardCommitmentList" class="commitment-list">
+              <p class="empty-message">No commitments added yet.</p>
+            </div>
+            <div class="commitment-total">
+              <span>Outstanding Balance</span>
+              <strong id="dashboardOutstanding">RM 0.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid bottom-grid">
+          <div class="dashboard-card">
+            <div class="card-heading">
+              <h3>Expense Breakdown</h3>
+              <span>This month by category</span>
+            </div>
+            <div class="chart-area">
+              <div class="expense-chart" id="expenseChart">
+                <div class="chart-center">
+                  <strong id="chartTotal">RM 0</strong>
+                  <small>TOTAL SPENT</small>
+                </div>
+              </div>
+              <div class="chart-legend" id="chartLegend">
+                <p class="empty-message">No expenses recorded yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-card">
+            <div class="card-heading">
+              <h3>Recent Transactions</h3>
+              <button class="text-button" data-open="transactions">View All →</button>
+            </div>
+            <div class="recent-list" id="recentTransactions">
+              <p class="empty-message">No transactions yet.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS VIEW -->
+      <section class="content-page" id="transactionsView">
+        <div class="dashboard-card">
+          <div class="card-heading">
+            <h3>All Transactions</h3>
+            <span>Income and expenses history</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="transactionTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMMITMENTS VIEW -->
+      <section class="content-page" id="commitmentsView">
         <div class="dashboard-card">
           <div class="card-heading">
             <h3>Monthly Commitments</h3>
-            <span>Tick when paid</span>
+            <span>Manage your recurring payments</span>
           </div>
-          <div id="dashboardCommitmentList" class="commitment-list">
-            <p class="empty-message">No commitments added yet.</p>
-          </div>
+
+          <form id="commitmentForm" class="transaction-form commitment-form">
+            <div class="form-group">
+              <label>Commitment Name</label>
+              <input type="text" id="commitmentName" placeholder="e.g. House Rent" required>
+            </div>
+            <div class="form-group">
+              <label>Amount (RM)</label>
+              <input type="number" id="commitmentAmount" min="0.01" step="0.01" placeholder="0.00" required>
+            </div>
+            <div class="form-group">
+              <label>Due Date</label>
+              <input type="date" id="commitmentDueDate" required>
+            </div>
+            <button type="submit" class="action-button">+ Add Commitment</button>
+          </form>
+
+          <div id="fullCommitmentList" class="commitment-list"></div>
           <div class="commitment-total">
-            <span>Outstanding Balance</span>
-            <strong id="dashboardOutstanding">RM 0.00</strong>
+            <span>Total Unpaid</span>
+            <strong id="fullOutstanding">RM 0.00</strong>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="dashboard-grid bottom-grid">
-        <div class="dashboard-card">
+      <!-- REPORTS VIEW -->
+      <section class="content-page" id="reportsView">
+        <div class="dashboard-card report-filter-card">
           <div class="card-heading">
-            <h3>Expense Breakdown</h3>
-            <span>This month by category</span>
-          </div>
-          <div class="chart-area">
-            <div class="expense-chart" id="expenseChart">
-              <div class="chart-center">
-                <strong id="chartTotal">RM 0</strong>
-                <small>TOTAL SPENT</small>
-              </div>
+            <div>
+              <h3>Financial Reports</h3>
+              <span>Review your financial performance</span>
             </div>
-            <div class="chart-legend" id="chartLegend">
-              <p class="empty-message">No expenses recorded yet.</p>
+          </div>
+          <div class="report-filter">
+            <div class="form-group">
+              <label for="reportMonth">Select Reporting Month</label>
+              <input type="month" id="reportMonth">
             </div>
           </div>
         </div>
 
-        <div class="dashboard-card">
-          <div class="card-heading">
-            <h3>Recent Transactions</h3>
-            <button class="text-button" data-open="transactions">View All →</button>
+        <div class="summary-grid report-summary-grid">
+          <div class="summary-card">
+            <div class="summary-top"><span>Total Income</span><span class="summary-icon green">↗</span></div>
+            <h2 id="reportIncome">RM 0.00</h2>
+            <p>Income for selected month</p>
           </div>
-          <div class="recent-list" id="recentTransactions">
-            <p class="empty-message">No transactions yet.</p>
+          <div class="summary-card">
+            <div class="summary-top"><span>Total Expenses</span><span class="summary-icon red">↘</span></div>
+            <h2 id="reportExpenses">RM 0.00</h2>
+            <p>Expenses for selected month</p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TRANSACTIONS VIEW -->
-    <section class="content-page" id="transactionsView">
-      <div class="dashboard-card">
-        <div class="card-heading">
-          <h3>All Transactions</h3>
-          <span>Income and expenses history</span>
-        </div>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Description</th>
-                <th>Category</th>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Amount</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="transactionTable"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- COMMITMENTS VIEW -->
-    <section class="content-page" id="commitmentsView">
-      <div class="dashboard-card">
-        <div class="card-heading">
-          <h3>Monthly Commitments</h3>
-          <span>Manage your recurring payments</span>
+          <div class="summary-card">
+            <div class="summary-top"><span>Net Savings</span><span class="summary-icon blue">◈</span></div>
+            <h2 id="reportSavings">RM 0.00</h2>
+            <p>Income minus expenses</p>
+          </div>
         </div>
 
-        <form id="commitmentForm" class="transaction-form commitment-form">
-          <div class="form-group">
-            <label>Commitment Name</label>
-            <input type="text" id="commitmentName" placeholder="e.g. House Rent" required>
-          </div>
-          <div class="form-group">
-            <label>Amount (RM)</label>
-            <input type="number" id="commitmentAmount" min="0.01" step="0.01" placeholder="0.00" required>
-          </div>
-          <div class="form-group">
-            <label>Due Date</label>
-            <input type="date" id="commitmentDueDate" required>
-          </div>
-          <button type="submit" class="action-button">+ Add Commitment</button>
-        </form>
-
-        <div id="fullCommitmentList" class="commitment-list"></div>
-        <div class="commitment-total">
-          <span>Total Unpaid</span>
-          <strong id="fullOutstanding">RM 0.00</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- REPORTS VIEW -->
-    <section class="content-page" id="reportsView">
-      <div class="dashboard-card report-filter-card">
-        <div class="card-heading">
-          <div>
-            <h3>Financial Reports</h3>
-            <span>Review your financial performance</span>
-          </div>
-        </div>
-        <div class="report-filter">
-          <div class="form-group">
-            <label for="reportMonth">Select Reporting Month</label>
-            <input type="month" id="reportMonth">
-          </div>
-        </div>
-      </div>
-
-      <div class="summary-grid report-summary-grid">
-        <div class="summary-card">
-          <div class="summary-top"><span>Total Income</span><span class="summary-icon green">↗</span></div>
-          <h2 id="reportIncome">RM 0.00</h2>
-          <p>Income for selected month</p>
-        </div>
-        <div class="summary-card">
-          <div class="summary-top"><span>Total Expenses</span><span class="summary-icon red">↘</span></div>
-          <h2 id="reportExpenses">RM 0.00</h2>
-          <p>Expenses for selected month</p>
-        </div>
-        <div class="summary-card">
-          <div class="summary-top"><span>Net Savings</span><span class="summary-icon blue">◈</span></div>
-          <h2 id="reportSavings">RM 0.00</h2>
-          <p>Income minus expenses</p>
-        </div>
-      </div>
-
-      <div class="dashboard-grid report-grid">
-        <div class="dashboard-card">
-          <div class="card-heading">
-            <h3>Income vs Expenses</h3>
-            <span>Monthly comparison</span>
-          </div>
-          <div class="report-comparison">
-            <div class="comparison-item">
-              <div class="comparison-label">
-                <span>Income</span>
-                <strong id="reportIncomeValue">RM 0.00</strong>
+        <div class="dashboard-grid report-grid">
+          <div class="dashboard-card">
+            <div class="card-heading">
+              <h3>Income vs Expenses</h3>
+              <span>Monthly comparison</span>
+            </div>
+            <div class="report-comparison">
+              <div class="comparison-item">
+                <div class="comparison-label">
+                  <span>Income</span>
+                  <strong id="reportIncomeValue">RM 0.00</strong>
+                </div>
+                <div class="comparison-track">
+                  <div class="comparison-bar income-bar" id="reportIncomeBar"></div>
+                </div>
               </div>
-              <div class="comparison-track">
-                <div class="comparison-bar income-bar" id="reportIncomeBar"></div>
+              <div class="comparison-item">
+                <div class="comparison-label">
+                  <span>Expenses</span>
+                  <strong id="reportExpenseValue">RM 0.00</strong>
+                </div>
+                <div class="comparison-track">
+                  <div class="comparison-bar expense-bar" id="reportExpenseBar"></div>
+                </div>
               </div>
             </div>
-            <div class="comparison-item">
-              <div class="comparison-label">
-                <span>Expenses</span>
-                <strong id="reportExpenseValue">RM 0.00</strong>
-              </div>
-              <div class="comparison-track">
-                <div class="comparison-bar expense-bar" id="reportExpenseBar"></div>
-              </div>
+            <p class="report-note">Comparison is based on recorded transactions for the selected month.</p>
+          </div>
+
+          <div class="dashboard-card">
+            <div class="card-heading">
+              <h3>Expense Breakdown</h3>
+              <span>Spending by category</span>
+            </div>
+            <div id="reportExpenseBreakdown" class="report-breakdown">
+              <p class="empty-message">No expenses recorded for this month.</p>
             </div>
           </div>
-          <p class="report-note">Comparison is based on recorded transactions for the selected month.</p>
         </div>
+      </section>
 
-        <div class="dashboard-card">
+      <!-- BUDGETS VIEW -->
+      <section class="content-page" id="budgetsView">
+        <div class="dashboard-card budget-filter-card">
           <div class="card-heading">
-            <h3>Expense Breakdown</h3>
-            <span>Spending by category</span>
+            <div>
+              <h3>Budget Management</h3>
+              <span>Plan and monitor your monthly spending</span>
+            </div>
           </div>
-          <div id="reportExpenseBreakdown" class="report-breakdown">
-            <p class="empty-message">No expenses recorded for this month.</p>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- BUDGETS VIEW -->
-    <section class="content-page" id="budgetsView">
-
-      <div class="dashboard-card budget-filter-card">
-        <div class="card-heading">
-          <div>
-            <h3>Budget Management</h3>
-            <span>Plan and monitor your monthly spending</span>
+          <div class="budget-filter">
+            <div class="form-group">
+              <label for="budgetMonth">Budget Month</label>
+              <input type="month" id="budgetMonth">
+            </div>
           </div>
         </div>
 
-        <div class="budget-filter">
-          <div class="form-group">
-            <label for="budgetMonth">Budget Month</label>
-            <input type="month" id="budgetMonth">
-          </div>
-        </div>
-      </div>
-
-      <div class="summary-grid budget-summary-grid">
-        <div class="summary-card">
-          <div class="summary-top">
-            <span>Total Budget</span>
-            <span class="summary-icon blue">◈</span>
-          </div>
-          <h2 id="budgetTotal">RM 0.00</h2>
-          <p>Planned monthly spending</p>
-        </div>
-
-        <div class="summary-card">
-          <div class="summary-top">
-            <span>Amount Spent</span>
-            <span class="summary-icon red">↘</span>
-          </div>
-          <h2 id="budgetSpent">RM 0.00</h2>
-          <p>Actual expenses this month</p>
-        </div>
-
-        <div class="summary-card">
-          <div class="summary-top">
-            <span>Remaining Budget</span>
-            <span class="summary-icon green">✓</span>
-          </div>
-          <h2 id="budgetRemaining">RM 0.00</h2>
-          <p>Available budget balance</p>
-        </div>
-      </div>
-
-      <div class="dashboard-card budget-form-card">
-        <div class="card-heading">
-          <h3>Set Category Budget</h3>
-          <span>Create or update a monthly category limit</span>
-        </div>
-
-        <form id="budgetForm" class="transaction-form">
-          <div class="form-group">
-            <label for="budgetCategory">Expense Category</label>
-            <select id="budgetCategory" required>
-              <option value="Food & Dining">Food & Dining</option>
-              <option value="Transport">Transport</option>
-              <option value="Housing">Housing</option>
-              <option value="Bills & Utilities">Bills & Utilities</option>
-              <option value="Shopping">Shopping</option>
-              <option value="Healthcare">Healthcare</option>
-              <option value="Entertainment">Entertainment</option>
-              <option value="Education">Education</option>
-              <option value="Other">Other</option>
-            </select>
+        <div class="summary-grid budget-summary-grid">
+          <div class="summary-card">
+            <div class="summary-top">
+              <span>Total Budget</span>
+              <span class="summary-icon blue">◈</span>
+            </div>
+            <h2 id="budgetTotal">RM 0.00</h2>
+            <p>Planned monthly spending</p>
           </div>
 
-          <div class="form-group">
-            <label for="budgetAmount">Budget Amount (RM)</label>
-            <input type="number" id="budgetAmount" min="0.01" step="0.01" placeholder="e.g. 500.00" required>
+          <div class="summary-card">
+            <div class="summary-top">
+              <span>Amount Spent</span>
+              <span class="summary-icon red">↘</span>
+            </div>
+            <h2 id="budgetSpent">RM 0.00</h2>
+            <p>Actual expenses this month</p>
           </div>
 
-          <button type="submit" class="action-button">+ Save Budget</button>
-        </form>
-      </div>
-
-      <div class="dashboard-card budget-list-card">
-        <div class="card-heading">
-          <h3>Monthly Budget Overview</h3>
-          <span>Track spending against your limits</span>
+          <div class="summary-card">
+            <div class="summary-top">
+              <span>Remaining Budget</span>
+              <span class="summary-icon green">✓</span>
+            </div>
+            <h2 id="budgetRemaining">RM 0.00</h2>
+            <p>Available budget balance</p>
+          </div>
         </div>
 
-        <div id="budgetList" class="budget-list">
-          <p class="empty-message">No budgets created for this month yet.</p>
+        <div class="dashboard-card budget-form-card">
+          <div class="card-heading">
+            <h3>Set Category Budget</h3>
+            <span>Create or update a monthly category limit</span>
+          </div>
+
+          <form id="budgetForm" class="transaction-form">
+            <div class="form-group">
+              <label for="budgetCategory">Expense Category</label>
+              <select id="budgetCategory" required>
+                <option value="Food & Dining">Food & Dining</option>
+                <option value="Transport">Transport</option>
+                <option value="Housing">Housing</option>
+                <option value="Bills & Utilities">Bills & Utilities</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Education">Education</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="budgetAmount">Budget Amount (RM)</label>
+              <input type="number" id="budgetAmount" min="0.01" step="0.01" placeholder="e.g. 500.00" required>
+            </div>
+
+            <button type="submit" class="action-button">+ Save Budget</button>
+          </form>
         </div>
-      </div>
 
-    </section>
+        <div class="dashboard-card budget-list-card">
+          <div class="card-heading">
+            <h3>Monthly Budget Overview</h3>
+            <span>Track spending against your limits</span>
+          </div>
 
-  </main>
-</div>
-    <script  src="./script.js"></script>
+          <div id="budgetList" class="budget-list">
+            <p class="empty-message">No budgets created for this month yet.</p>
+          </div>
+        </div>
+      </section>
 
-  </body>
-  
+    </main>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
 </html>
