@@ -1,3 +1,4 @@
+
 // ========================================
 // MYFINANCE — FIREBASE EDITION
 // Shared Finance for Two Equal Owners
@@ -27,15 +28,22 @@ const localDate = date => {
 
 const currentMonth = localDate(today).slice(0, 7);
 
-$("currentDate").textContent = today.toLocaleDateString("en-MY", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric"
-});
+if ($("currentDate")) {
+  $("currentDate").textContent = today.toLocaleDateString("en-MY", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
 
-$("transactionDate").value = localDate(today);
-$("commitmentDueDate").value = localDate(today);
+if ($("transactionDate")) {
+  $("transactionDate").value = localDate(today);
+}
+
+if ($("commitmentDueDate")) {
+  $("commitmentDueDate").value = localDate(today);
+}
 
 
 // ========================================
@@ -61,16 +69,18 @@ let unsubscribeShared = null;
 let remoteReady = false;
 let authMode = "signin";
 let savingToCloud = false;
+let cloudSavePending = false;
 
 
 // ========================================
-// LOCAL DATA
+// DATA STRUCTURE
 // ========================================
 
 const defaultData = {
   transactions: [],
   commitments: [],
-  budgets: []
+  budgets: [],
+  savings: []
 };
 
 function normalizeData(data) {
@@ -80,7 +90,9 @@ function normalizeData(data) {
     commitments: Array.isArray(data?.commitments)
       ? data.commitments : [],
     budgets: Array.isArray(data?.budgets)
-      ? data.budgets : []
+      ? data.budgets : [],
+    savings: Array.isArray(data?.savings)
+      ? data.savings : []
   };
 }
 
@@ -116,17 +128,28 @@ function saveData() {
 // ========================================
 
 async function saveToCloud() {
-  if (!remoteReady || !sharedRef || savingToCloud) return;
+  if (!remoteReady || !sharedRef) return;
+
+  if (savingToCloud) {
+    cloudSavePending = true;
+    return;
+  }
 
   savingToCloud = true;
 
   try {
-    await firebaseFunctions.setDoc(sharedRef, {
-      transactions: financeData.transactions,
-      commitments: financeData.commitments,
-      budgets: financeData.budgets,
-      updatedAt: firebaseFunctions.serverTimestamp()
-    }, { merge: true });
+    do {
+      cloudSavePending = false;
+
+      await firebaseFunctions.setDoc(sharedRef, {
+        transactions: financeData.transactions,
+        commitments: financeData.commitments,
+        budgets: financeData.budgets,
+        savings: financeData.savings,
+        updatedAt: firebaseFunctions.serverTimestamp()
+      }, { merge: true });
+
+    } while (cloudSavePending);
 
   } catch (error) {
     console.error("Cloud save error:", error);
@@ -138,11 +161,12 @@ async function saveToCloud() {
 
 
 // ========================================
-// AUTHENTICATION MESSAGE
+// AUTHENTICATION
 // ========================================
 
 function showAuthMessage(message, isError = true) {
   const element = $("authMessage");
+  if (!element) return;
 
   element.textContent = message;
   element.style.color = isError ? "#d65c65" : "#25845f";
@@ -182,11 +206,6 @@ $("authModeToggle").addEventListener("click", () => {
   setAuthMode(authMode === "signin" ? "signup" : "signin");
 });
 
-
-// ========================================
-// LOGIN / CREATE ACCOUNT
-// ========================================
-
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -212,15 +231,11 @@ loginForm.addEventListener("submit", async event => {
   try {
     if (authMode === "signup") {
       await firebaseFunctions.createUserWithEmailAndPassword(
-        firebaseAuth,
-        email,
-        password
+        firebaseAuth, email, password
       );
     } else {
       await firebaseFunctions.signInWithEmailAndPassword(
-        firebaseAuth,
-        email,
-        password
+        firebaseAuth, email, password
       );
     }
 
@@ -328,6 +343,7 @@ async function connectSharedData(user) {
               transactions: financeData.transactions,
               commitments: financeData.commitments,
               budgets: financeData.budgets,
+              savings: financeData.savings,
               createdAt: firebaseFunctions.serverTimestamp(),
               updatedAt: firebaseFunctions.serverTimestamp()
             });
@@ -341,9 +357,7 @@ async function connectSharedData(user) {
 
         firstSnapshot = false;
 
-        const cloudData = normalizeData(snapshot.data());
-
-        financeData = cloudData;
+        financeData = normalizeData(snapshot.data());
         saveLocalData();
 
         remoteReady = true;
@@ -351,6 +365,7 @@ async function connectSharedData(user) {
 
       } catch (error) {
         console.error("Firestore data error:", error);
+
         showAuthMessage(
           "Unable to load shared finance data. Please try again."
         );
@@ -446,44 +461,120 @@ initializeFirebase();
 
 
 // ========================================
+// CATEGORY LISTS — FINAL VERSION
+// ========================================
+
+const incomeCategories = [
+  "Bonus",
+  "Overtime",
+  "Salary",
+  "Side Job",
+  "Vehicle Claim Allowance"
+];
+
+const expenseCategories = [
+  "Atome",
+  "Bills & Utilities",
+  "Car Loan",
+  "Coway",
+  "Education",
+  "Food & Dining",
+  "Great Eastern Takaful",
+  "Groceries",
+  "Housing Loan",
+  "Shopee Loan",
+  "Shopee Pay",
+  "TikTok",
+  "Other"
+];
+
+const commitmentCategories = [
+  "Atome",
+  "Car Loan",
+  "Coway",
+  "Great Eastern Takaful",
+  "Housing Loan",
+  "Shopee Loan",
+  "Shopee Pay",
+  "TikTok",
+  "Other"
+];
+
+
+// ========================================
+// SECURITY: ESCAPE USER INPUT
+// ========================================
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+
+// ========================================
 // CALCULATIONS
 // ========================================
 
-function getMonthlyTransactions() {
+function getMonthlyTransactions(month = currentMonth) {
   return financeData.transactions.filter(transaction =>
     transaction.date &&
-    transaction.date.startsWith(currentMonth)
+    transaction.date.startsWith(month)
+  );
+}
+
+function sumAmounts(items) {
+  return items.reduce(
+    (total, item) => total + Number(item.amount || 0),
+    0
   );
 }
 
 function getIncome() {
-  return financeData.transactions
-    .filter(t => t.type === "income")
-    .reduce((total, t) => total + Number(t.amount || 0), 0);
+  return sumAmounts(
+    financeData.transactions.filter(t => t.type === "income")
+  );
 }
 
 function getExpenses() {
-  return financeData.transactions
-    .filter(t => t.type === "expense")
-    .reduce((total, t) => total + Number(t.amount || 0), 0);
+  return sumAmounts(
+    financeData.transactions.filter(t => t.type === "expense")
+  );
 }
 
 function getMonthlyIncome() {
-  return getMonthlyTransactions()
-    .filter(t => t.type === "income")
-    .reduce((total, t) => total + Number(t.amount || 0), 0);
+  return sumAmounts(
+    getMonthlyTransactions().filter(t => t.type === "income")
+  );
 }
 
 function getMonthlyExpenses() {
-  return getMonthlyTransactions()
-    .filter(t => t.type === "expense")
-    .reduce((total, t) => total + Number(t.amount || 0), 0);
+  return sumAmounts(
+    getMonthlyTransactions().filter(t => t.type === "expense")
+  );
 }
 
-function getUnpaidCommitments() {
-  return financeData.commitments
-    .filter(c => !c.paid)
-    .reduce((total, c) => total + Number(c.amount || 0), 0);
+function getCommitmentMonth(commitment) {
+  return commitment.month ||
+    (commitment.due ? commitment.due.slice(0, 7) : "");
+}
+
+function getCurrentMonthCommitments() {
+  return financeData.commitments.filter(c =>
+    getCommitmentMonth(c) === currentMonth
+  );
+}
+
+function getUnpaidCommitments(month = currentMonth) {
+  return sumAmounts(
+    financeData.commitments.filter(c =>
+      getCommitmentMonth(c) === month && !c.paid
+    )
+  );
 }
 
 
@@ -497,16 +588,37 @@ function renderSummary() {
   $("currentBalance").textContent = formatRM(balance);
   $("monthlyIncome").textContent = formatRM(getMonthlyIncome());
   $("monthlyExpenses").textContent = formatRM(getMonthlyExpenses());
-  $("unpaidCommitments").textContent = formatRM(getUnpaidCommitments());
+  $("unpaidCommitments").textContent =
+    formatRM(getUnpaidCommitments());
 
-  $("dashboardOutstanding").textContent = formatRM(getUnpaidCommitments());
-  $("fullOutstanding").textContent = formatRM(getUnpaidCommitments());
+  $("dashboardOutstanding").textContent =
+    formatRM(getUnpaidCommitments());
+
+  $("fullOutstanding").textContent =
+    formatRM(getUnpaidCommitments());
 }
 
 
 // ========================================
-// ADD TRANSACTION
+// TRANSACTION FORM
 // ========================================
+
+function updateCategoryOptions() {
+  const type = $("transactionType").value;
+
+  const categories = type === "income"
+    ? incomeCategories
+    : expenseCategories;
+
+  $("transactionCategory").innerHTML = categories
+    .map(category =>
+      `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
+    )
+    .join("");
+}
+
+$("transactionType").addEventListener("change", updateCategoryOptions);
+updateCategoryOptions();
 
 $("transactionForm").addEventListener("submit", function(event) {
   event.preventDefault();
@@ -535,41 +647,10 @@ $("transactionForm").addEventListener("submit", function(event) {
 
   this.reset();
   $("transactionDate").value = localDate(today);
+  updateCategoryOptions();
 
   alert("Transaction added successfully!");
 });
-
-
-// ========================================
-// TRANSACTION CATEGORY OPTIONS
-// ========================================
-
-function updateCategoryOptions() {
-  const type = $("transactionType").value;
-
-  const categories = type === "income"
-    ? ["Salary", "Business Income", "Investment", "Bonus", "Other Income"]
-    : [
-        "Food & Dining",
-        "Transport",
-        "Housing",
-        "Bills & Utilities",
-        "Shopping",
-        "Healthcare",
-        "Entertainment",
-        "Education",
-        "Other"
-      ];
-
-  $("transactionCategory").innerHTML = categories
-    .map(category =>
-      `<option value="${category}">${category}</option>`
-    )
-    .join("");
-}
-
-$("transactionType").addEventListener("change", updateCategoryOptions);
-updateCategoryOptions();
 
 
 // ========================================
@@ -578,7 +659,8 @@ updateCategoryOptions();
 
 function renderTransactions() {
   const sorted = [...financeData.transactions].sort((a, b) =>
-    b.date.localeCompare(a.date) || b.id - a.id
+    String(b.date || "").localeCompare(String(a.date || "")) ||
+    Number(b.id) - Number(a.id)
   );
 
   const table = $("transactionTable");
@@ -627,12 +709,7 @@ function renderTransactions() {
     : `<p class="empty-message">No transactions yet.</p>`;
 }
 
-
-// ========================================
-// DELETE TRANSACTIONS
-// ========================================
-
-document.addEventListener("click", function(event) {
+document.addEventListener("click", event => {
   const button = event.target.closest("[data-delete-transaction]");
   if (!button) return;
 
@@ -640,7 +717,17 @@ document.addEventListener("click", function(event) {
 
   if (!confirm("Delete this transaction?")) return;
 
-  financeData.transactions = financeData.transactions.filter(t => t.id !== id);
+  financeData.transactions =
+    financeData.transactions.filter(t => Number(t.id) !== id);
+
+  // If this was an automatically generated commitment transaction,
+  // keep the commitment paid but clear its transaction reference.
+  financeData.commitments.forEach(commitment => {
+    if (Number(commitment.transactionId) === id) {
+      commitment.transactionId = null;
+    }
+  });
+
   saveData();
 });
 
@@ -648,6 +735,20 @@ document.addEventListener("click", function(event) {
 // ========================================
 // MONTHLY COMMITMENTS
 // ========================================
+
+function populateCommitmentCategories() {
+  const select = $("commitmentName");
+  if (!select || select.tagName !== "SELECT") return;
+
+  select.innerHTML = `
+    <option value="">Select commitment</option>
+    ${commitmentCategories.map(category =>
+      `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
+    ).join("")}
+  `;
+}
+
+populateCommitmentCategories();
 
 $("commitmentForm").addEventListener("submit", function(event) {
   event.preventDefault();
@@ -661,12 +762,26 @@ $("commitmentForm").addEventListener("submit", function(event) {
     return;
   }
 
+  const month = due.slice(0, 7);
+
+  const duplicate = financeData.commitments.find(c =>
+    c.name.toLowerCase() === name.toLowerCase() &&
+    getCommitmentMonth(c) === month
+  );
+
+  if (duplicate) {
+    alert("This commitment already exists for this month. Delete the old record before adding it again.");
+    return;
+  }
+
   financeData.commitments.push({
     id: Date.now(),
     name,
     amount,
     due,
-    paid: false
+    month,
+    paid: false,
+    transactionId: null
   });
 
   saveData();
@@ -674,16 +789,49 @@ $("commitmentForm").addEventListener("submit", function(event) {
   this.reset();
   $("commitmentDueDate").value = localDate(today);
 
-  alert("Commitment added successfully!");
+  populateCommitmentCategories();
+
+  alert("Monthly commitment added successfully!");
 });
 
 
 // ========================================
-// RENDER COMMITMENT CHECKLIST
+// COMMITMENT HISTORY FILTER
 // ========================================
 
-function renderCommitments() {
-  const html = financeData.commitments.map(c => `
+function addCommitmentMonthFilter() {
+  const list = $("fullCommitmentList");
+  if (!list || $("commitmentMonthFilter")) return;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "form-group";
+  wrapper.style.maxWidth = "240px";
+  wrapper.style.margin = "18px 0";
+
+  wrapper.innerHTML = `
+    <label for="commitmentMonthFilter">View Commitment Month</label>
+    <input type="month" id="commitmentMonthFilter" value="${currentMonth}">
+  `;
+
+  list.before(wrapper);
+
+  $("commitmentMonthFilter").addEventListener("change", renderCommitments);
+}
+
+
+// ========================================
+// RENDER COMMITMENTS
+// ========================================
+
+function commitmentHTML(c) {
+  const dueDate = c.due
+    ? new Date(c.due + "T00:00:00").toLocaleDateString(
+        "en-MY",
+        { day: "numeric", month: "short", year: "numeric" }
+      )
+    : "No due date";
+
+  return `
     <div class="commitment-item ${c.paid ? "paid" : ""}">
       <input type="checkbox"
         data-toggle-commitment="${c.id}"
@@ -692,10 +840,8 @@ function renderCommitments() {
       <span class="commitment-info">
         <strong>${escapeHTML(c.name)}</strong>
         <small>
-          Due ${new Date(c.due + "T00:00:00").toLocaleDateString(
-            "en-MY",
-            { day: "numeric", month: "short", year: "numeric" }
-          )}
+          ${escapeHTML(getCommitmentMonth(c))} · Due ${dueDate}
+          · ${c.paid ? "Paid" : "Unpaid"}
         </small>
       </span>
 
@@ -705,14 +851,90 @@ function renderCommitments() {
         class="delete-button"
         data-delete-commitment="${c.id}"
         title="Delete commitment"
-        aria-label="Delete ${escapeHTML(c.name)}">×</button>
+        aria-label="Delete commitment">×</button>
     </div>
-  `).join("");
+  `;
+}
 
-  const empty = `<p class="empty-message">No commitments added yet.</p>`;
+function renderCommitments() {
+  addCommitmentMonthFilter();
 
-  $("dashboardCommitmentList").innerHTML = html || empty;
-  $("fullCommitmentList").innerHTML = html || empty;
+  const current = getCurrentMonthCommitments();
+
+  const selectedMonth =
+    $("commitmentMonthFilter")?.value || currentMonth;
+
+  const historical = financeData.commitments
+    .filter(c => getCommitmentMonth(c) === selectedMonth)
+    .sort((a, b) =>
+      String(a.due || "").localeCompare(String(b.due || ""))
+    );
+
+  $("dashboardCommitmentList").innerHTML = current.length
+    ? current.map(commitmentHTML).join("")
+    : `<p class="empty-message">No commitments recorded for this month.</p>`;
+
+  $("fullCommitmentList").innerHTML = historical.length
+    ? historical.map(commitmentHTML).join("")
+    : `<p class="empty-message">No commitments recorded for this month.</p>`;
+
+  $("dashboardOutstanding").textContent =
+    formatRM(getUnpaidCommitments());
+
+  $("fullOutstanding").textContent =
+    formatRM(getUnpaidCommitments(selectedMonth));
+}
+
+
+// ========================================
+// AUTOMATIC COMMITMENT TRANSACTIONS
+// ========================================
+
+function createCommitmentTransaction(commitment) {
+  // Prevent duplicate automatic transactions.
+  const existingTransaction = financeData.transactions.find(t =>
+    Number(t.id) === Number(commitment.transactionId) ||
+    Number(t.sourceCommitmentId) === Number(commitment.id)
+  );
+
+  if (existingTransaction) {
+    commitment.transactionId = existingTransaction.id;
+    return;
+  }
+
+  const transactionId = Date.now() + Math.floor(Math.random() * 1000);
+
+  const transaction = {
+    id: transactionId,
+    type: "expense",
+    amount: Number(commitment.amount),
+    category: commitment.name,
+    date: localDate(new Date()),
+    description: commitment.name,
+    sourceCommitmentId: commitment.id
+  };
+
+  financeData.transactions.push(transaction);
+  commitment.transactionId = transactionId;
+}
+
+function deleteCommitmentTransaction(commitment) {
+  if (!commitment) return;
+
+  // Delete only the transaction created by this commitment.
+  financeData.transactions = financeData.transactions.filter(t => {
+    const matchesTransactionId =
+      commitment.transactionId != null &&
+      Number(t.id) === Number(commitment.transactionId);
+
+    const matchesCommitmentId =
+      t.sourceCommitmentId != null &&
+      Number(t.sourceCommitmentId) === Number(commitment.id);
+
+    return !matchesTransactionId && !matchesCommitmentId;
+  });
+
+  commitment.transactionId = null;
 }
 
 
@@ -720,42 +942,54 @@ function renderCommitments() {
 // PAID / UNPAID CHECKLIST
 // ========================================
 
-document.addEventListener("change", function(event) {
+document.addEventListener("change", event => {
   const checkbox = event.target.closest("[data-toggle-commitment]");
   if (!checkbox) return;
 
   const id = Number(checkbox.dataset.toggleCommitment);
 
-  const commitment = financeData.commitments.find(c => c.id === id);
+  const commitment = financeData.commitments.find(c =>
+    Number(c.id) === id
+  );
+
   if (!commitment) return;
 
-  commitment.paid = checkbox.checked;
-  saveData();
+  if (checkbox.checked) {
+    // Mark as paid and automatically create an expense.
+    commitment.paid = true;
+
+    createCommitmentTransaction(commitment);
+
+    saveData();
+
+  } else {
+    // Mark as unpaid and remove its automatically created expense.
+    commitment.paid = false;
+
+    deleteCommitmentTransaction(commitment);
+
+    saveData();
+  }
 });
 
-
-// ========================================
-// DELETE COMMITMENTS
-// ========================================
-
-document.addEventListener("click", function(event) {
+document.addEventListener("click", event => {
   const button = event.target.closest("[data-delete-commitment]");
   if (!button) return;
 
   const id = Number(button.dataset.deleteCommitment);
+  const commitment = financeData.commitments.find(c =>
+    Number(c.id) === id
+  );
 
-  const commitment = financeData.commitments.find(c => c.id === id);
   if (!commitment) return;
 
-  const confirmed = confirm(
-    `Are you sure you want to delete "${commitment.name}"?`
-  );
+  if (!confirm(`Delete "${commitment.name}"?`)) return;
 
-  if (!confirmed) return;
+  // Also remove the automatic expense linked to this commitment.
+  deleteCommitmentTransaction(commitment);
 
-  financeData.commitments = financeData.commitments.filter(
-    c => c.id !== id
-  );
+  financeData.commitments =
+    financeData.commitments.filter(c => Number(c.id) !== id);
 
   saveData();
 });
@@ -779,9 +1013,7 @@ function renderExpenseChart() {
   const entries = Object.entries(categoryTotals)
     .sort((a, b) => b[1] - a[1]);
 
-  const total = expenses.reduce(
-    (sum, t) => sum + Number(t.amount || 0), 0
-  );
+  const total = sumAmounts(expenses);
 
   $("chartTotal").textContent =
     "RM " + Math.round(total).toLocaleString("en-MY");
@@ -841,17 +1073,14 @@ function getReportTransactions() {
 function renderFinancialReports() {
   const transactions = getReportTransactions();
 
-  const incomeTransactions = transactions.filter(t => t.type === "income");
-  const expenseTransactions = transactions.filter(t => t.type === "expense");
+  const incomeTransactions =
+    transactions.filter(t => t.type === "income");
 
-  const totalIncome = incomeTransactions.reduce(
-    (total, t) => total + Number(t.amount || 0), 0
-  );
+  const expenseTransactions =
+    transactions.filter(t => t.type === "expense");
 
-  const totalExpenses = expenseTransactions.reduce(
-    (total, t) => total + Number(t.amount || 0), 0
-  );
-
+  const totalIncome = sumAmounts(incomeTransactions);
+  const totalExpenses = sumAmounts(expenseTransactions);
   const netSavings = totalIncome - totalExpenses;
 
   $("reportIncome").textContent = formatRM(totalIncome);
@@ -953,6 +1182,17 @@ $("reportMonth").addEventListener("change", renderFinancialReports);
 // BUDGET MANAGEMENT
 // ========================================
 
+function populateBudgetCategories() {
+  const select = $("budgetCategory");
+  if (!select) return;
+
+  select.innerHTML = expenseCategories.map(category =>
+    `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
+  ).join("");
+}
+
+populateBudgetCategories();
+
 $("budgetMonth").value = currentMonth;
 
 function getBudgetTransactions() {
@@ -966,10 +1206,9 @@ function getBudgetTransactions() {
 }
 
 function getCategorySpending(category) {
-  return getBudgetTransactions()
-    .filter(transaction => transaction.category === category)
-    .reduce((total, transaction) =>
-      total + Number(transaction.amount || 0), 0);
+  return sumAmounts(
+    getBudgetTransactions().filter(t => t.category === category)
+  );
 }
 
 function renderBudgets() {
@@ -981,15 +1220,8 @@ function renderBudgets() {
 
   const monthlyExpenses = getBudgetTransactions();
 
-  const totalBudget = monthlyBudgets.reduce(
-    (total, budget) => total + Number(budget.amount || 0), 0
-  );
-
-  const totalSpent = monthlyExpenses.reduce(
-    (total, transaction) =>
-      total + Number(transaction.amount || 0), 0
-  );
-
+  const totalBudget = sumAmounts(monthlyBudgets);
+  const totalSpent = sumAmounts(monthlyExpenses);
   const remaining = totalBudget - totalSpent;
 
   $("budgetTotal").textContent = formatRM(totalBudget);
@@ -1108,7 +1340,7 @@ $("budgetForm").addEventListener("submit", function(event) {
 
 $("budgetMonth").addEventListener("change", renderBudgets);
 
-document.addEventListener("click", function(event) {
+document.addEventListener("click", event => {
   const button = event.target.closest("[data-delete-budget]");
   if (!button) return;
 
@@ -1116,9 +1348,125 @@ document.addEventListener("click", function(event) {
 
   if (!confirm("Delete this budget?")) return;
 
-  financeData.budgets = financeData.budgets.filter(
-    budget => budget.id !== id
+  financeData.budgets =
+    financeData.budgets.filter(budget => budget.id !== id);
+
+  saveData();
+});
+
+
+// ========================================
+// SAVINGS — KWSP & ASB
+// Uses the existing HTML savingsView
+// ========================================
+
+function renderSavings() {
+  const savingsView = $("savingsView");
+
+  if (!savingsView) return;
+
+  const kwsp = sumAmounts(
+    financeData.savings.filter(s => s.category === "KWSP")
   );
+
+  const asb = sumAmounts(
+    financeData.savings.filter(s => s.category === "ASB")
+  );
+
+  if ($("kwspSavings")) {
+    $("kwspSavings").textContent = formatRM(kwsp);
+  }
+
+  if ($("asbSavings")) {
+    $("asbSavings").textContent = formatRM(asb);
+  }
+
+  if ($("totalSavings")) {
+    $("totalSavings").textContent = formatRM(kwsp + asb);
+  }
+
+  const sorted = [...financeData.savings].sort((a, b) =>
+    String(b.date || "").localeCompare(String(a.date || ""))
+  );
+
+  const table = $("savingsTable");
+  if (!table) return;
+
+  table.innerHTML = sorted.length
+    ? sorted.map(s => `
+        <tr>
+          <td><strong>${escapeHTML(s.category)}</strong></td>
+          <td>${escapeHTML(s.description || "Savings contribution")}</td>
+          <td>${escapeHTML(s.date)}</td>
+          <td class="income-text">${formatRM(s.amount)}</td>
+          <td>
+            <button type="button" class="delete-button"
+              data-delete-savings="${s.id}"
+              title="Delete savings record"
+              aria-label="Delete savings record">×</button>
+          </td>
+        </tr>
+      `).join("")
+    : `
+      <tr>
+        <td colspan="5" class="empty-message">
+          No savings recorded yet.
+        </td>
+      </tr>
+    `;
+}
+
+
+// Savings form already exists in HTML.
+
+$("savingsForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const category = $("savingsCategory").value;
+  const amount = Number($("savingsAmount").value);
+  const date = $("savingsDate").value;
+  const description =
+    $("savingsDescription").value.trim() || "Savings contribution";
+
+  if (!date || !Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter valid savings details.");
+    return;
+  }
+
+  if (!["KWSP", "ASB"].includes(category)) {
+    alert("Please select a valid savings category.");
+    return;
+  }
+
+  financeData.savings.push({
+    id: Date.now(),
+    category,
+    amount,
+    date,
+    description
+  });
+
+  saveData();
+
+  this.reset();
+  $("savingsDate").value = localDate(today);
+
+  alert("Savings recorded successfully!");
+});
+
+
+// Delete savings record.
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-delete-savings]");
+  if (!button) return;
+
+  const id = Number(button.dataset.deleteSavings);
+
+  if (!confirm("Delete this savings record?")) return;
+
+  financeData.savings =
+    financeData.savings.filter(s => s.id !== id);
 
   saveData();
 });
@@ -1150,28 +1498,15 @@ function showPage(pageName) {
     transactions: "Transactions",
     commitments: "Commitments",
     reports: "Financial Reports",
-    budgets: "Budget Management"
+    budgets: "Budget Management",
+    savings: "Savings"
   };
 
   $("pageHeading").textContent = headings[pageName] || "Dashboard";
 
   if (pageName === "reports") renderFinancialReports();
   if (pageName === "budgets") renderBudgets();
-}
-
-
-// ========================================
-// SECURITY: ESCAPE USER INPUT
-// ========================================
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
+  if (pageName === "savings") renderSavings();
 }
 
 
@@ -1203,6 +1538,7 @@ function renderDashboard() {
   renderExpenseChart();
   renderFinancialReports();
   renderBudgets();
+  renderSavings();
 }
 
 renderDashboard();
