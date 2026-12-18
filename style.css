@@ -499,12 +499,20 @@ button {
 }
 
 .summary-card {
+  position: relative;
   min-width: 0;
-  padding: 20px;
+  padding: 21px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 15px;
   background: var(--surface);
   box-shadow: var(--shadow);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(54,85,116,.22);
+  box-shadow: 0 16px 38px rgba(31,48,75,.09);
 }
 
 .summary-top {
@@ -518,14 +526,13 @@ button {
 }
 
 .summary-icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   border-radius: 10px;
-  font-weight: 800;
+  stroke-width: 1.9;
 }
 
 .summary-icon.blue {
@@ -553,12 +560,14 @@ button {
   color: var(--navy);
   font: 800 23px 'Manrope', sans-serif;
   overflow-wrap: anywhere;
+  letter-spacing: -.5px;
 }
 
 .summary-card p {
   margin: 0;
   color: var(--muted);
   font-size: 11px;
+  line-height: 1.5;
 }
 
 /* DASHBOARD GRIDS */
@@ -572,11 +581,17 @@ button {
 
 .dashboard-card {
   min-width: 0;
-  padding: 23px;
+  padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 15px;
+  border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow);
+  transition: box-shadow .22s ease, border-color .22s ease;
+}
+
+.dashboard-card:hover {
+  border-color: rgba(54,85,116,.16);
+  box-shadow: 0 15px 38px rgba(31,48,75,.075);
 }
 
 .card-heading {
@@ -1189,6 +1204,14 @@ button {
   background: #365574;
 }
 
+/* DARK MODE - DASHBOARD POLISH */
+
+:root[data-theme="dark"] .summary-card:hover,
+:root[data-theme="dark"] .dashboard-card:hover {
+  border-color: rgba(156,190,222,.2);
+  box-shadow: 0 15px 38px rgba(0,0,0,.22);
+}
+
 /* TABLET */
 
 @media (max-width: 1100px) {
@@ -1338,8 +1361,9 @@ button {
   }
 
   .summary-icon {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
+    padding: 7px;
   }
 
   .dashboard-card {
@@ -1457,5 +1481,16 @@ button {
 
   .theme-control {
     flex-wrap: wrap;
+  }
+}
+
+/* SMOOTH INTERACTIONS */
+
+@media (prefers-reduced-motion: no-preference) {
+  .summary-card,
+  .dashboard-card,
+  .action-button,
+  .nav-link {
+    transition-duration: .22s;
   }
 }
