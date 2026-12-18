@@ -430,7 +430,7 @@ if ($("commitmentDueDate")) {
 // ========================================
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBiMDV1FxukGu1lnQwifrxcsPjC0uSp48",
+  apiKey: "AIzaSyBiMDV1FxukGu1lnQwifrxcsPjCk0uSp48",
   authDomain: "myfinance-1ae0f.firebaseapp.com",
   projectId: "myfinance-1ae0f",
   storageBucket: "myfinance-1ae0f.firebasestorage.app",
@@ -560,100 +560,134 @@ function showAuthMessage(message, isError = true) {
 function setAuthMode(mode) {
   authMode = mode;
 
-  $("authHeading").textContent =
-    mode === "signin" ? "Welcome Back!" : "Create Your Account";
+  const authHeading = $("authHeading");
+  const authSubtitle = $("authSubtitle");
+  const authSubmitButton = $("authSubmitButton");
+  const authSwitchPrompt = $("authSwitchPrompt");
+  const authModeToggle = $("authModeToggle");
+  const passwordInput = $("password");
+  const authMessage = $("authMessage");
 
-  $("authSubtitle").textContent =
-    mode === "signin"
-      ? "Sign in to manage your finances."
-      : "Create your account to start managing finances.";
+  if (authHeading) {
+    authHeading.textContent =
+      mode === "signin" ? "Welcome Back!" : "Create Your Account";
+  }
 
-  $("authSubmitButton").textContent =
-    mode === "signin" ? "Sign In" : "Create Account";
+  if (authSubtitle) {
+    authSubtitle.textContent =
+      mode === "signin"
+        ? "Sign in to manage your finances."
+        : "Create your account to start managing finances.";
+  }
 
-  $("authSwitchPrompt").textContent =
-    mode === "signin"
-      ? "Don't have an account?"
-      : "Already have an account?";
+  if (authSubmitButton) {
+    authSubmitButton.textContent =
+      mode === "signin" ? "Sign In" : "Create Account";
+  }
 
-  $("authModeToggle").textContent =
-    mode === "signin" ? "Create Account" : "Sign In";
+  if (authSwitchPrompt) {
+    authSwitchPrompt.textContent =
+      mode === "signin"
+        ? "Don't have an account?"
+        : "Already have an account?";
+  }
 
-  $("password").autocomplete =
-    mode === "signin" ? "current-password" : "new-password";
+  if (authModeToggle) {
+    authModeToggle.textContent =
+      mode === "signin" ? "Create Account" : "Sign In";
+  }
 
-  $("authMessage").textContent = "";
+  if (passwordInput) {
+    passwordInput.autocomplete =
+      mode === "signin" ? "current-password" : "new-password";
+  }
+
+  if (authMessage) {
+    authMessage.textContent = "";
+  }
 }
 
-$("authModeToggle").addEventListener("click", () => {
-  setAuthMode(authMode === "signin" ? "signup" : "signin");
-});
+if ($("authModeToggle")) {
+  $("authModeToggle").addEventListener("click", () => {
+    setAuthMode(authMode === "signin" ? "signup" : "signin");
+  });
+}
 
-loginForm.addEventListener("submit", async event => {
-  event.preventDefault();
+if (loginForm) {
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-  if (!firebaseAuth || !firebaseFunctions) {
-    showAuthMessage("Firebase is still loading. Please try again.");
-    return;
-  }
-
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if (!email || !password) {
-    showAuthMessage("Please enter your email and password.");
-    return;
-  }
-
-  const submitButton = $("authSubmitButton");
-
-  submitButton.disabled = true;
-  submitButton.textContent = "Please wait...";
-  $("authMessage").textContent = "";
-
-  try {
-    if (authMode === "signup") {
-      await firebaseFunctions.createUserWithEmailAndPassword(
-        firebaseAuth, email, password
-      );
-    } else {
-      await firebaseFunctions.signInWithEmailAndPassword(
-        firebaseAuth, email, password
-      );
+    if (!firebaseAuth || !firebaseFunctions) {
+      showAuthMessage("Firebase is still loading. Please try again.");
+      return;
     }
 
-  } catch (error) {
-    console.error("Authentication error:", error);
+    const email = $("email")?.value.trim() || "";
+    const password = $("password")?.value || "";
 
-    const messages = {
-      "auth/email-already-in-use":
-        "This email already has an account. Please sign in.",
-      "auth/invalid-email":
-        "Please enter a valid email address.",
-      "auth/weak-password":
-        "Password must contain at least 6 characters.",
-      "auth/invalid-credential":
-        "Incorrect email or password.",
-      "auth/user-not-found":
-        "Account not found. Please create an account first.",
-      "auth/wrong-password":
-        "Incorrect email or password.",
-      "auth/network-request-failed":
-        "Network error. Please check your internet connection."
-    };
+    if (!email || !password) {
+      showAuthMessage("Please enter your email and password.");
+      return;
+    }
 
-    showAuthMessage(
-      messages[error.code] ||
-      error.message ||
-      "Unable to sign in. Please try again."
-    );
+    const submitButton = $("authSubmitButton");
+    const authMessage = $("authMessage");
 
-  } finally {
-    submitButton.disabled = false;
-    submitButton.textContent =
-      authMode === "signin" ? "Sign In" : "Create Account";
-  }
-});
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Please wait...";
+    }
+
+    if (authMessage) {
+      authMessage.textContent = "";
+    }
+
+    try {
+      if (authMode === "signup") {
+        await firebaseFunctions.createUserWithEmailAndPassword(
+          firebaseAuth, email, password
+        );
+      } else {
+        await firebaseFunctions.signInWithEmailAndPassword(
+          firebaseAuth, email, password
+        );
+      }
+
+    } catch (error) {
+      console.error("Authentication error:", error);
+
+      const messages = {
+        "auth/email-already-in-use":
+          "This email already has an account. Please sign in.",
+        "auth/invalid-email":
+          "Please enter a valid email address.",
+        "auth/weak-password":
+          "Password must contain at least 6 characters.",
+        "auth/invalid-credential":
+          "Incorrect email or password.",
+        "auth/user-not-found":
+          "Account not found. Please create an account first.",
+        "auth/wrong-password":
+          "Incorrect email or password.",
+        "auth/network-request-failed":
+          "Network error. Please check your internet connection."
+      };
+
+      showAuthMessage(
+        messages[error.code] ||
+        error.message ||
+        "Unable to sign in. Please try again."
+      );
+
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent =
+          authMode === "signin" ? "Sign In" : "Create Account";
+      }
+    }
+  });
+}
 
 
 // ========================================
@@ -661,35 +695,44 @@ loginForm.addEventListener("submit", async event => {
 // ========================================
 
 function openDashboard(email) {
-  loginPage.classList.add("hidden");
-  dashboardPage.classList.remove("hidden");
+  if (loginPage) loginPage.classList.add("hidden");
+  if (dashboardPage) dashboardPage.classList.remove("hidden");
 
-  $("userEmail").textContent = email || "My Account";
+  if ($("userEmail")) {
+    $("userEmail").textContent = email || "My Account";
+  }
 
   renderDashboard();
 }
 
 function closeDashboard() {
-  dashboardPage.classList.add("hidden");
-  loginPage.classList.remove("hidden");
+  if (dashboardPage) dashboardPage.classList.add("hidden");
+  if (loginPage) loginPage.classList.remove("hidden");
 
-  $("authMessage").textContent = "";
-  loginForm.reset();
+  if ($("authMessage")) {
+    $("authMessage").textContent = "";
+  }
+
+  if (loginForm) {
+    loginForm.reset();
+  }
 
   setAuthMode("signin");
 }
 
-logoutButton.addEventListener("click", async () => {
-  if (!firebaseAuth) return;
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+    if (!firebaseAuth || !firebaseFunctions) return;
 
-  try {
-    await firebaseFunctions.signOut(firebaseAuth);
-    showToast("You have signed out successfully.", "success");
-  } catch (error) {
-    console.error("Sign out error:", error);
-    showToast("Unable to sign out. Please try again.", "error");
-  }
-});
+    try {
+      await firebaseFunctions.signOut(firebaseAuth);
+      showToast("You have signed out successfully.", "success");
+    } catch (error) {
+      console.error("Sign out error:", error);
+      showToast("Unable to sign out. Please try again.", "error");
+    }
+  });
+}
 
 
 // ========================================
@@ -1001,40 +1044,44 @@ function updateCategoryOptions() {
     .join("");
 }
 
-$("transactionType").addEventListener("change", updateCategoryOptions);
-updateCategoryOptions();
-
-$("transactionForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-
-  const type = $("transactionType").value;
-  const amount = Number($("transactionAmount").value);
-  const category = $("transactionCategory").value;
-  const date = $("transactionDate").value;
-  const description = $("transactionDescription").value.trim();
-
-  if (!description || !date || !Number.isFinite(amount) || amount <= 0) {
-    showToast("Please enter valid transaction details.", "warning");
-    return;
-  }
-
-  financeData.transactions.push({
-    id: Date.now(),
-    type,
-    amount,
-    category,
-    date,
-    description
-  });
-
-  saveData();
-
-  this.reset();
-  $("transactionDate").value = localDate(today);
+if ($("transactionType")) {
+  $("transactionType").addEventListener("change", updateCategoryOptions);
   updateCategoryOptions();
+}
 
-  showToast("Transaction added successfully!", "success");
-});
+if ($("transactionForm")) {
+  $("transactionForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const type = $("transactionType").value;
+    const amount = Number($("transactionAmount").value);
+    const category = $("transactionCategory").value;
+    const date = $("transactionDate").value;
+    const description = $("transactionDescription").value.trim();
+
+    if (!description || !date || !Number.isFinite(amount) || amount <= 0) {
+      showToast("Please enter valid transaction details.", "warning");
+      return;
+    }
+
+    financeData.transactions.push({
+      id: Date.now(),
+      type,
+      amount,
+      category,
+      date,
+      description
+    });
+
+    saveData();
+
+    this.reset();
+    $("transactionDate").value = localDate(today);
+    updateCategoryOptions();
+
+    showToast("Transaction added successfully!", "success");
+  });
+}
 
 
 // ========================================
@@ -1094,6 +1141,8 @@ function getFilteredTransactions() {
 function renderTransactions() {
   const filtered = getFilteredTransactions();
   const table = $("transactionTable");
+
+  if (!table) return;
 
   if (transactionResultCount) {
     transactionResultCount.textContent =
@@ -1155,19 +1204,23 @@ function renderTransactions() {
 
   const recent = allSorted.slice(0, 5);
 
-  $("recentTransactions").innerHTML = recent.length
-    ? recent.map(t => `
-        <div class="recent-item">
-          <div class="recent-info">
-            <strong>${escapeHTML(t.description)}</strong>
-            <small>${escapeHTML(t.category)} · ${escapeHTML(t.date)}</small>
+  const recentTransactions = $("recentTransactions");
+
+  if (recentTransactions) {
+    recentTransactions.innerHTML = recent.length
+      ? recent.map(t => `
+          <div class="recent-item">
+            <div class="recent-info">
+              <strong>${escapeHTML(t.description)}</strong>
+              <small>${escapeHTML(t.category)} · ${escapeHTML(t.date)}</small>
+            </div>
+            <div class="recent-amount ${t.type === "income" ? "income-text" : "expense-text"}">
+              ${t.type === "income" ? "+" : "−"}${formatRM(t.amount)}
+            </div>
           </div>
-          <div class="recent-amount ${t.type === "income" ? "income-text" : "expense-text"}">
-            ${t.type === "income" ? "+" : "−"}${formatRM(t.amount)}
-          </div>
-        </div>
-      `).join("")
-    : `<p class="empty-message">No transactions yet.</p>`;
+        `).join("")
+      : `<p class="empty-message">No transactions yet.</p>`;
+  }
 }
 
 if (transactionSearch) {
@@ -1234,53 +1287,55 @@ function populateCommitmentCategories() {
 
 populateCommitmentCategories();
 
-$("commitmentForm").addEventListener("submit", function(event) {
-  event.preventDefault();
+if ($("commitmentForm")) {
+  $("commitmentForm").addEventListener("submit", function(event) {
+    event.preventDefault();
 
-  const name = $("commitmentName").value.trim();
-  const amount = Number($("commitmentAmount").value);
-  const due = $("commitmentDueDate").value;
+    const name = $("commitmentName").value.trim();
+    const amount = Number($("commitmentAmount").value);
+    const due = $("commitmentDueDate").value;
 
-  if (!name || !due || !Number.isFinite(amount) || amount <= 0) {
-    showToast("Please enter valid commitment details.", "warning");
-    return;
-  }
+    if (!name || !due || !Number.isFinite(amount) || amount <= 0) {
+      showToast("Please enter valid commitment details.", "warning");
+      return;
+    }
 
-  const month = due.slice(0, 7);
+    const month = due.slice(0, 7);
 
-  const duplicate = financeData.commitments.find(c =>
-    c.name.toLowerCase() === name.toLowerCase() &&
-    getCommitmentMonth(c) === month
-  );
-
-  if (duplicate) {
-    showToast(
-      "This commitment already exists for this month. Delete the old record before adding it again.",
-      "warning",
-      5000
+    const duplicate = financeData.commitments.find(c =>
+      c.name.toLowerCase() === name.toLowerCase() &&
+      getCommitmentMonth(c) === month
     );
-    return;
-  }
 
-  financeData.commitments.push({
-    id: Date.now(),
-    name,
-    amount,
-    due,
-    month,
-    paid: false,
-    transactionId: null
+    if (duplicate) {
+      showToast(
+        "This commitment already exists for this month. Delete the old record before adding it again.",
+        "warning",
+        5000
+      );
+      return;
+    }
+
+    financeData.commitments.push({
+      id: Date.now(),
+      name,
+      amount,
+      due,
+      month,
+      paid: false,
+      transactionId: null
+    });
+
+    saveData();
+
+    this.reset();
+    $("commitmentDueDate").value = localDate(today);
+
+    populateCommitmentCategories();
+
+    showToast("Monthly commitment added successfully!", "success");
   });
-
-  saveData();
-
-  this.reset();
-  $("commitmentDueDate").value = localDate(today);
-
-  populateCommitmentCategories();
-
-  showToast("Monthly commitment added successfully!", "success");
-});
+}
 
 
 // ========================================
@@ -1347,6 +1402,9 @@ function commitmentHTML(c) {
 function renderCommitments() {
   addCommitmentMonthFilter();
 
+  const dashboardList = $("dashboardCommitmentList");
+  const fullList = $("fullCommitmentList");
+
   const current = getCurrentMonthCommitments();
 
   const selectedMonth =
@@ -1358,19 +1416,27 @@ function renderCommitments() {
       String(a.due || "").localeCompare(String(b.due || ""))
     );
 
-  $("dashboardCommitmentList").innerHTML = current.length
-    ? current.map(commitmentHTML).join("")
-    : `<p class="empty-message">No commitments recorded for this month.</p>`;
+  if (dashboardList) {
+    dashboardList.innerHTML = current.length
+      ? current.map(commitmentHTML).join("")
+      : `<p class="empty-message">No commitments recorded for this month.</p>`;
+  }
 
-  $("fullCommitmentList").innerHTML = historical.length
-    ? historical.map(commitmentHTML).join("")
-    : `<p class="empty-message">No commitments recorded for this month.</p>`;
+  if (fullList) {
+    fullList.innerHTML = historical.length
+      ? historical.map(commitmentHTML).join("")
+      : `<p class="empty-message">No commitments recorded for this month.</p>`;
+  }
 
-  $("dashboardOutstanding").textContent =
-    formatRM(getUnpaidCommitments());
+  if ($("dashboardOutstanding")) {
+    $("dashboardOutstanding").textContent =
+      formatRM(getUnpaidCommitments());
+  }
 
-  $("fullOutstanding").textContent =
-    formatRM(getUnpaidCommitments(selectedMonth));
+  if ($("fullOutstanding")) {
+    $("fullOutstanding").textContent =
+      formatRM(getUnpaidCommitments(selectedMonth));
+  }
 }
 
 
@@ -1592,10 +1658,12 @@ function renderExpenseChart() {
 // FINANCIAL REPORTS
 // ========================================
 
-$("reportMonth").value = currentMonth;
+if ($("reportMonth")) {
+  $("reportMonth").value = currentMonth;
+}
 
 function getReportTransactions() {
-  const selectedMonth = $("reportMonth").value || currentMonth;
+  const selectedMonth = $("reportMonth")?.value || currentMonth;
 
   return financeData.transactions.filter(transaction =>
     transaction.date && transaction.date.startsWith(selectedMonth)
@@ -1615,23 +1683,39 @@ function renderFinancialReports() {
   const totalExpenses = sumAmounts(expenseTransactions);
   const netSavings = totalIncome - totalExpenses;
 
-  $("reportIncome").textContent = formatRM(totalIncome);
-  $("reportExpenses").textContent = formatRM(totalExpenses);
-  $("reportSavings").textContent = formatRM(netSavings);
+  if ($("reportIncome")) {
+    $("reportIncome").textContent = formatRM(totalIncome);
+  }
 
-  $("reportSavings").style.color =
-    netSavings >= 0 ? "#25845f" : "#d65c65";
+  if ($("reportExpenses")) {
+    $("reportExpenses").textContent = formatRM(totalExpenses);
+  }
 
-  $("reportIncomeValue").textContent = formatRM(totalIncome);
-  $("reportExpenseValue").textContent = formatRM(totalExpenses);
+  if ($("reportSavings")) {
+    $("reportSavings").textContent = formatRM(netSavings);
+    $("reportSavings").style.color =
+      netSavings >= 0 ? "#25845f" : "#d65c65";
+  }
+
+  if ($("reportIncomeValue")) {
+    $("reportIncomeValue").textContent = formatRM(totalIncome);
+  }
+
+  if ($("reportExpenseValue")) {
+    $("reportExpenseValue").textContent = formatRM(totalExpenses);
+  }
 
   const maximum = Math.max(totalIncome, totalExpenses, 1);
 
-  $("reportIncomeBar").style.width =
-    (totalIncome / maximum * 100) + "%";
+  if ($("reportIncomeBar")) {
+    $("reportIncomeBar").style.width =
+      (totalIncome / maximum * 100) + "%";
+  }
 
-  $("reportExpenseBar").style.width =
-    (totalExpenses / maximum * 100) + "%";
+  if ($("reportExpenseBar")) {
+    $("reportExpenseBar").style.width =
+      (totalExpenses / maximum * 100) + "%";
+  }
 
   const categoryTotals = {};
 
@@ -1647,13 +1731,16 @@ function renderFinancialReports() {
     .sort((a, b) => b[1] - a[1]);
 
   const colors = expenseChartColors;
+  const breakdown = $("reportExpenseBreakdown");
+
+  if (!breakdown) return;
 
   if (!entries.length) {
-    $("reportExpenseBreakdown").innerHTML = `
+    breakdown.innerHTML = `
       <p class="empty-message">No expenses recorded for this month.</p>
     `;
   } else {
-    $("reportExpenseBreakdown").innerHTML = entries.map(
+    breakdown.innerHTML = entries.map(
       ([category, amount], index) => {
         const percentage = totalExpenses > 0
           ? amount / totalExpenses * 100 : 0;
@@ -1704,7 +1791,9 @@ function renderFinancialReports() {
   }
 }
 
-$("reportMonth").addEventListener("change", renderFinancialReports);
+if ($("reportMonth")) {
+  $("reportMonth").addEventListener("change", renderFinancialReports);
+}
 
 
 // ========================================
@@ -1722,10 +1811,12 @@ function populateBudgetCategories() {
 
 populateBudgetCategories();
 
-$("budgetMonth").value = currentMonth;
+if ($("budgetMonth")) {
+  $("budgetMonth").value = currentMonth;
+}
 
 function getBudgetTransactions() {
-  const selectedMonth = $("budgetMonth").value || currentMonth;
+  const selectedMonth = $("budgetMonth")?.value || currentMonth;
 
   return financeData.transactions.filter(transaction =>
     transaction.type === "expense" &&
@@ -1741,7 +1832,7 @@ function getCategorySpending(category) {
 }
 
 function renderBudgets() {
-  const selectedMonth = $("budgetMonth").value || currentMonth;
+  const selectedMonth = $("budgetMonth")?.value || currentMonth;
 
   const monthlyBudgets = financeData.budgets.filter(
     budget => budget.month === selectedMonth
@@ -1753,15 +1844,25 @@ function renderBudgets() {
   const totalSpent = sumAmounts(monthlyExpenses);
   const remaining = totalBudget - totalSpent;
 
-  $("budgetTotal").textContent = formatRM(totalBudget);
-  $("budgetSpent").textContent = formatRM(totalSpent);
-  $("budgetRemaining").textContent = formatRM(remaining);
+  if ($("budgetTotal")) {
+    $("budgetTotal").textContent = formatRM(totalBudget);
+  }
 
-  $("budgetRemaining").style.color =
-    remaining < 0 ? "#d65c65" : "#25845f";
+  if ($("budgetSpent")) {
+    $("budgetSpent").textContent = formatRM(totalSpent);
+  }
+
+  if ($("budgetRemaining")) {
+    $("budgetRemaining").textContent = formatRM(remaining);
+    $("budgetRemaining").style.color =
+      remaining < 0 ? "#d65c65" : "#25845f";
+  }
+
+  const budgetList = $("budgetList");
+  if (!budgetList) return;
 
   if (!monthlyBudgets.length) {
-    $("budgetList").innerHTML = `
+    budgetList.innerHTML = `
       <div class="empty-message">
         <p>No budgets created for this month yet.</p>
         <small>Add your first monthly category budget above.</small>
@@ -1774,7 +1875,7 @@ function renderBudgets() {
     (a, b) => a.category.localeCompare(b.category)
   );
 
-  $("budgetList").innerHTML = sortedBudgets.map(budget => {
+  budgetList.innerHTML = sortedBudgets.map(budget => {
     const amount = Number(budget.amount || 0);
     const spent = getCategorySpending(budget.category);
     const categoryRemaining = amount - spent;
@@ -1831,43 +1932,47 @@ function renderBudgets() {
   }).join("");
 }
 
-$("budgetForm").addEventListener("submit", function(event) {
-  event.preventDefault();
+if ($("budgetForm")) {
+  $("budgetForm").addEventListener("submit", function(event) {
+    event.preventDefault();
 
-  const category = $("budgetCategory").value;
-  const amount = Number($("budgetAmount").value);
-  const month = $("budgetMonth").value || currentMonth;
+    const category = $("budgetCategory").value;
+    const amount = Number($("budgetAmount").value);
+    const month = $("budgetMonth").value || currentMonth;
 
-  if (!category || !Number.isFinite(amount) || amount <= 0) {
-    showToast("Please enter a valid budget amount.", "warning");
-    return;
-  }
+    if (!category || !Number.isFinite(amount) || amount <= 0) {
+      showToast("Please enter a valid budget amount.", "warning");
+      return;
+    }
 
-  const existingBudget = financeData.budgets.find(
-    budget =>
-      budget.category === category &&
-      budget.month === month
-  );
+    const existingBudget = financeData.budgets.find(
+      budget =>
+        budget.category === category &&
+        budget.month === month
+    );
 
-  if (existingBudget) {
-    existingBudget.amount = amount;
-    showToast("Budget updated successfully!", "success");
-  } else {
-    financeData.budgets.push({
-      id: Date.now(),
-      category,
-      amount,
-      month
-    });
+    if (existingBudget) {
+      existingBudget.amount = amount;
+      showToast("Budget updated successfully!", "success");
+    } else {
+      financeData.budgets.push({
+        id: Date.now(),
+        category,
+        amount,
+        month
+      });
 
-    showToast("Budget saved successfully!", "success");
-  }
+      showToast("Budget saved successfully!", "success");
+    }
 
-  $("budgetAmount").value = "";
-  saveData();
-});
+    $("budgetAmount").value = "";
+    saveData();
+  });
+}
 
-$("budgetMonth").addEventListener("change", renderBudgets);
+if ($("budgetMonth")) {
+  $("budgetMonth").addEventListener("change", renderBudgets);
+}
 
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-delete-budget]");
@@ -1945,40 +2050,42 @@ function renderSavings() {
     `;
 }
 
-$("savingsForm").addEventListener("submit", function(event) {
-  event.preventDefault();
+if ($("savingsForm")) {
+  $("savingsForm").addEventListener("submit", function(event) {
+    event.preventDefault();
 
-  const category = $("savingsCategory").value;
-  const amount = Number($("savingsAmount").value);
-  const date = $("savingsDate").value;
-  const description =
-    $("savingsDescription").value.trim() || "Savings contribution";
+    const category = $("savingsCategory").value;
+    const amount = Number($("savingsAmount").value);
+    const date = $("savingsDate").value;
+    const description =
+      $("savingsDescription").value.trim() || "Savings contribution";
 
-  if (!date || !Number.isFinite(amount) || amount <= 0) {
-    showToast("Please enter valid savings details.", "warning");
-    return;
-  }
+    if (!date || !Number.isFinite(amount) || amount <= 0) {
+      showToast("Please enter valid savings details.", "warning");
+      return;
+    }
 
-  if (!["KWSP", "ASB"].includes(category)) {
-    showToast("Please select a valid savings category.", "warning");
-    return;
-  }
+    if (!["KWSP", "ASB"].includes(category)) {
+      showToast("Please select a valid savings category.", "warning");
+      return;
+    }
 
-  financeData.savings.push({
-    id: Date.now(),
-    category,
-    amount,
-    date,
-    description
+    financeData.savings.push({
+      id: Date.now(),
+      category,
+      amount,
+      date,
+      description
+    });
+
+    saveData();
+
+    this.reset();
+    $("savingsDate").value = localDate(today);
+
+    showToast("Savings recorded successfully!", "success");
   });
-
-  saveData();
-
-  this.reset();
-  $("savingsDate").value = localDate(today);
-
-  showToast("Savings recorded successfully!", "success");
-});
+}
 
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-delete-savings]");
@@ -2026,7 +2133,9 @@ function showPage(pageName) {
     savings: "Savings"
   };
 
-  $("pageHeading").textContent = headings[pageName] || "Dashboard";
+  if ($("pageHeading")) {
+    $("pageHeading").textContent = headings[pageName] || "Dashboard";
+  }
 
   if (pageName === "reports") renderFinancialReports();
   if (pageName === "budgets") renderBudgets();
