@@ -511,20 +511,42 @@ textarea {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-/* PAGE SWITCHING */
+/* ========================================
+   PAGE SWITCHING — STEP 7
+   Smooth Page Transitions
+======================================== */
 
 .content-page {
   display: none;
+  opacity: 0;
+  transform: translateY(10px);
 }
 
 .content-page.active {
   display: block;
-  animation: pageFade .25s ease;
+  animation: smoothPageEnter .35s cubic-bezier(.22, 1, .36, 1) both;
 }
 
-@keyframes pageFade {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes smoothPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .content-page.active {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* SUMMARY CARDS */
