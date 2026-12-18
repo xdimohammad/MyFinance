@@ -6,6 +6,126 @@
 
 const $ = id => document.getElementById(id);
 
+
+// ========================================
+// THEME SETTINGS
+// ========================================
+
+const THEME_STORAGE_KEY = "myFinanceTheme";
+const VALID_THEMES = ["light", "dark", "system"];
+
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return VALID_THEMES.includes(saved) ? saved : "system";
+  } catch (error) {
+    return "system";
+  }
+}
+
+let selectedTheme = getSavedTheme();
+
+const systemThemeQuery = window.matchMedia
+  ? window.matchMedia("(prefers-color-scheme: dark)")
+  : null;
+
+function applyTheme() {
+  const useDarkTheme =
+    selectedTheme === "dark" ||
+    (selectedTheme === "system" && systemThemeQuery?.matches);
+
+  const effectiveTheme = useDarkTheme ? "dark" : "light";
+
+  document.documentElement.dataset.theme = effectiveTheme;
+
+  const themeColor = document.querySelector(
+    'meta[name="theme-color"]'
+  );
+
+  if (themeColor) {
+    themeColor.content = useDarkTheme ? "#111923" : "#263d58";
+  }
+
+  document.querySelectorAll("[data-theme-select]").forEach(select => {
+    select.value = selectedTheme;
+  });
+}
+
+function setTheme(theme) {
+  if (!VALID_THEMES.includes(theme)) return;
+
+  selectedTheme = theme;
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (error) {
+    console.warn("Unable to save theme preference:", error);
+  }
+
+  applyTheme();
+}
+
+function createThemeControl() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "theme-control";
+
+  wrapper.innerHTML = `
+    <label class="theme-control-label">Theme</label>
+    <select class="theme-select" data-theme-select
+      aria-label="Choose appearance theme">
+      <option value="light">Light Mode</option>
+      <option value="dark">Dark Mode</option>
+      <option value="system">System Default</option>
+    </select>
+  `;
+
+  const select = wrapper.querySelector("[data-theme-select]");
+
+  select.addEventListener("change", () => {
+    setTheme(select.value);
+  });
+
+  return wrapper;
+}
+
+function initializeThemeControls() {
+  const loginContainer = document.querySelector(".login-container");
+  const dashboardHeader = document.querySelector(".dashboard-header");
+
+  if (loginContainer && !loginContainer.querySelector(".theme-control")) {
+    loginContainer.appendChild(createThemeControl());
+  }
+
+  if (dashboardHeader && !dashboardHeader.querySelector(".theme-control")) {
+    dashboardHeader.appendChild(createThemeControl());
+  }
+
+  applyTheme();
+}
+
+// Apply theme immediately to avoid a flash of the wrong theme.
+applyTheme();
+initializeThemeControls();
+
+if (systemThemeQuery) {
+  const handleSystemThemeChange = () => {
+    if (selectedTheme === "system") {
+      applyTheme();
+    }
+  };
+
+  if (systemThemeQuery.addEventListener) {
+    systemThemeQuery.addEventListener("change", handleSystemThemeChange);
+  } else if (systemThemeQuery.addListener) {
+    systemThemeQuery.addListener(handleSystemThemeChange);
+  }
+}
+
+
+// ========================================
+// PAGE ELEMENTS
+// ========================================
+
 const loginPage = $("loginPage");
 const dashboardPage = $("dashboardPage");
 const loginForm = $("loginForm");
@@ -1139,7 +1259,7 @@ function renderFinancialReports() {
             ">
               <span style="
                 display:flex;align-items:center;gap:8px;
-                font-size:13px;color:#263d58;
+                font-size:13px;color:var(--navy);
               ">
                 <i style="
                   display:inline-block;width:10px;height:10px;
@@ -1153,7 +1273,7 @@ function renderFinancialReports() {
             </div>
 
             <div style="
-              width:100%;height:8px;background:#edf0f4;
+              width:100%;height:8px;background:var(--border);
               border-radius:20px;overflow:hidden;
             ">
               <div style="
@@ -1164,7 +1284,7 @@ function renderFinancialReports() {
 
             <small style="
               display:block;margin-top:5px;
-              color:#8991a2;font-size:11px;
+              color:var(--muted);font-size:11px;
             ">
               ${percentage.toFixed(1)}% of total expenses
             </small>
