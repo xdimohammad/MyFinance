@@ -14,7 +14,6 @@
   --red: #d65c65;
   --orange: #c28a32;
   --shadow: 0 12px 34px rgba(31,48,75,.06);
-
   --surface: #ffffff;
   --surface-soft: #fafbfd;
   --surface-hover: #f4f6f9;
@@ -39,7 +38,6 @@
   --red: #f08089;
   --orange: #e6b45f;
   --shadow: 0 12px 34px rgba(0,0,0,.18);
-
   --surface: #1c2735;
   --surface-soft: #222f3f;
   --surface-hover: #2a394c;
@@ -1281,6 +1279,13 @@ button {
     overflow-wrap: anywhere;
   }
 
+  /* Commitments: keep the full word on one line */
+  .nav-link[data-page="commitments"] .nav-label {
+    font-size: 7px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
   .main-content {
     margin-left: 0;
     padding: 22px 15px calc(90px + env(safe-area-inset-bottom));
@@ -1438,6 +1443,12 @@ button {
 
   .nav-link .nav-label {
     font-size: 8px;
+  }
+
+  /* Keep Commitments on one line on smaller phones too */
+  .nav-link[data-page="commitments"] .nav-label {
+    font-size: 7px;
+    white-space: nowrap;
   }
 
   .login-container {
