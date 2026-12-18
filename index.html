@@ -12,16 +12,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css">
 
-  <!-- Lucide Outline Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body>
 
-  <!-- LOGIN PAGE -->
   <div class="login-page" id="loginPage">
     <div class="login-container">
-
       <div class="login-brand">
         <div class="brand-icon">M</div>
         <h1>MyFinance<span>.</span></h1>
@@ -30,7 +27,6 @@
 
       <div class="login-content">
         <h2 id="authHeading">Welcome Back!</h2>
-
         <p class="login-subtitle" id="authSubtitle">
           Sign in to manage your finances.
         </p>
@@ -62,16 +58,12 @@
           Securely manage your money, your way.
         </p>
       </div>
-
     </div>
   </div>
 
-  <!-- MAIN DASHBOARD -->
   <div class="dashboard-page hidden" id="dashboardPage">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
-
       <div class="sidebar-brand">
         <div class="sidebar-logo">M</div>
         <span>MyFinance<span class="green-dot">.</span></span>
@@ -80,7 +72,6 @@
       <p class="nav-heading">WORKSPACE</p>
 
       <nav class="sidebar-nav">
-
         <button class="nav-link active" data-page="dashboard">
           <i data-lucide="layout-dashboard" class="nav-icon"></i>
           <span class="nav-label">Dashboard</span>
@@ -110,25 +101,20 @@
           <i data-lucide="wallet" class="nav-icon"></i>
           <span class="nav-label">Budgets</span>
         </button>
-
       </nav>
 
       <div class="sidebar-bottom">
         <div class="user-avatar">M</div>
-
         <div class="user-info">
           <strong>My Account</strong>
           <small id="userEmail">user@example.com</small>
         </div>
-
         <button id="logoutButton" title="Sign out" aria-label="Sign out">
           <i data-lucide="log-out" class="logout-icon"></i>
         </button>
       </div>
-
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="main-content">
 
       <header class="dashboard-header">
@@ -136,11 +122,9 @@
           <p class="header-subtitle">YOUR FINANCIAL OVERVIEW</p>
           <h1 id="pageHeading">Dashboard</h1>
         </div>
-
         <div class="header-date" id="currentDate"></div>
       </header>
 
-      <!-- DASHBOARD VIEW -->
       <section class="content-page active" id="dashboardView">
 
         <div class="summary-grid">
@@ -192,7 +176,6 @@
             </div>
 
             <form id="transactionForm" class="transaction-form">
-
               <div class="form-group">
                 <label>Transaction Type</label>
                 <select id="transactionType">
@@ -224,7 +207,6 @@
               <button type="submit" class="action-button full-width">
                 + Add Transaction
               </button>
-
             </form>
           </div>
 
@@ -282,20 +264,60 @@
           </div>
 
         </div>
-
       </section>
 
       <!-- TRANSACTIONS VIEW -->
       <section class="content-page" id="transactionsView">
 
-        <div class="dashboard-card">
+        <div class="dashboard-card transaction-history-card">
+
           <div class="card-heading">
-            <h3>All Transactions</h3>
-            <span>Income and expenses history</span>
+            <div>
+              <h3>All Transactions</h3>
+              <span>Manage and review your income and expenses</span>
+            </div>
+          </div>
+
+          <div class="transaction-filters">
+
+            <div class="form-group transaction-search-group">
+              <label for="transactionSearch">Search Transactions</label>
+              <input
+                type="search"
+                id="transactionSearch"
+                placeholder="Search description or category..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="form-group transaction-month-group">
+              <label for="transactionMonthFilter">Month</label>
+              <input type="month" id="transactionMonthFilter">
+            </div>
+
+            <div class="form-group transaction-type-group">
+              <label for="transactionTypeFilter">Transaction Type</label>
+              <select id="transactionTypeFilter">
+                <option value="all">All Transactions</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+            </div>
+
+            <div class="transaction-clear-group">
+              <button type="button" class="text-button" id="clearTransactionFilters">
+                Clear Filters
+              </button>
+            </div>
+
+          </div>
+
+          <div class="transaction-list-meta">
+            <span id="transactionResultCount">All transactions</span>
           </div>
 
           <div class="table-scroll">
-            <table class="data-table">
+            <table class="data-table transaction-table">
               <thead>
                 <tr>
                   <th>Description</th>
@@ -309,15 +331,13 @@
               <tbody id="transactionTable"></tbody>
             </table>
           </div>
-        </div>
 
+        </div>
       </section>
 
-      <!-- COMMITMENTS VIEW -->
       <section class="content-page" id="commitmentsView">
 
         <div class="dashboard-card">
-
           <div class="card-heading">
             <h3>Monthly Commitments</h3>
             <span>Manage your recurring payments</span>
@@ -354,7 +374,6 @@
             <button type="submit" class="action-button">
               + Add Commitment
             </button>
-
           </form>
 
           <div class="commitment-history-note">
@@ -368,12 +387,9 @@
             <span>Total Unpaid</span>
             <strong id="fullOutstanding">RM 0.00</strong>
           </div>
-
         </div>
-
       </section>
 
-      <!-- SAVINGS VIEW -->
       <section class="content-page" id="savingsView">
 
         <div class="summary-grid savings-summary-grid">
@@ -408,14 +424,12 @@
         </div>
 
         <div class="dashboard-card savings-form-card">
-
           <div class="card-heading">
             <h3>Add Savings</h3>
             <span>Record your KWSP or ASB savings</span>
           </div>
 
           <form id="savingsForm" class="transaction-form">
-
             <div class="form-group">
               <label>Savings Category</label>
               <select id="savingsCategory" required>
@@ -442,13 +456,10 @@
             <button type="submit" class="action-button full-width">
               + Add Savings
             </button>
-
           </form>
-
         </div>
 
         <div class="dashboard-card savings-history-card">
-
           <div class="card-heading">
             <h3>Savings History</h3>
             <span>All KWSP and ASB records</span>
@@ -468,16 +479,12 @@
               <tbody id="savingsTable"></tbody>
             </table>
           </div>
-
         </div>
-
       </section>
 
-      <!-- REPORTS VIEW -->
       <section class="content-page" id="reportsView">
 
         <div class="dashboard-card report-filter-card">
-
           <div class="card-heading">
             <div>
               <h3>Financial Reports</h3>
@@ -491,7 +498,6 @@
               <input type="month" id="reportMonth">
             </div>
           </div>
-
         </div>
 
         <div class="summary-grid report-summary-grid">
@@ -528,14 +534,12 @@
         <div class="dashboard-grid report-grid">
 
           <div class="dashboard-card">
-
             <div class="card-heading">
               <h3>Income vs Expenses</h3>
               <span>Monthly comparison</span>
             </div>
 
             <div class="report-comparison">
-
               <div class="comparison-item">
                 <div class="comparison-label">
                   <span>Income</span>
@@ -555,17 +559,14 @@
                   <div class="comparison-bar expense-bar" id="reportExpenseBar"></div>
                 </div>
               </div>
-
             </div>
 
             <p class="report-note">
               Comparison is based on recorded transactions for the selected month.
             </p>
-
           </div>
 
           <div class="dashboard-card">
-
             <div class="card-heading">
               <h3>Expense Breakdown</h3>
               <span>Spending by category</span>
@@ -574,18 +575,14 @@
             <div id="reportExpenseBreakdown" class="report-breakdown">
               <p class="empty-message">No expenses recorded for this month.</p>
             </div>
-
           </div>
 
         </div>
-
       </section>
 
-      <!-- BUDGETS VIEW -->
       <section class="content-page" id="budgetsView">
 
         <div class="dashboard-card budget-filter-card">
-
           <div class="card-heading">
             <div>
               <h3>Budget Management</h3>
@@ -599,7 +596,6 @@
               <input type="month" id="budgetMonth">
             </div>
           </div>
-
         </div>
 
         <div class="summary-grid budget-summary-grid">
@@ -634,14 +630,12 @@
         </div>
 
         <div class="dashboard-card budget-form-card">
-
           <div class="card-heading">
             <h3>Set Category Budget</h3>
             <span>Create or update a monthly category limit</span>
           </div>
 
           <form id="budgetForm" class="transaction-form">
-
             <div class="form-group">
               <label for="budgetCategory">Expense Category</label>
               <select id="budgetCategory" required></select>
@@ -655,13 +649,10 @@
             <button type="submit" class="action-button">
               + Save Budget
             </button>
-
           </form>
-
         </div>
 
         <div class="dashboard-card budget-list-card">
-
           <div class="card-heading">
             <h3>Monthly Budget Overview</h3>
             <span>Track spending against your limits</span>
@@ -670,22 +661,18 @@
           <div id="budgetList" class="budget-list">
             <p class="empty-message">No budgets created for this month yet.</p>
           </div>
-
         </div>
-
       </section>
 
     </main>
   </div>
 
-  <!-- Render Lucide Icons -->
   <script>
     if (window.lucide) {
       lucide.createIcons();
     }
   </script>
 
-  <!-- APPLICATION JAVASCRIPT -->
   <script type="module" src="script.js"></script>
 
 </body>
