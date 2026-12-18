@@ -414,6 +414,177 @@ if ($("commitmentDueDate")) {
 
 
 // ========================================
+// FIREBASE SYNC STATUS INDICATOR
+// ========================================
+
+function initializeSyncIndicator() {
+  if ($("syncStatus")) return;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #syncStatus {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    #syncStatus .sync-indicator-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #8991a2;
+    }
+
+    #syncStatus.sync-connected .sync-indicator-dot,
+    #syncStatus.sync-saved .sync-indicator-dot {
+      background: #25845f;
+    }
+
+    #syncStatus.sync-syncing .sync-indicator-dot {
+      background: #c28a32;
+      animation: syncPulse 1s infinite;
+    }
+
+    #syncStatus.sync-offline .sync-indicator-dot,
+    #syncStatus.sync-error .sync-indicator-dot {
+      background: #d65c65;
+    }
+
+    #syncStatus.sync-connected,
+    #syncStatus.sync-saved {
+      color: #25845f;
+    }
+
+    #syncStatus.sync-syncing {
+      color: #c28a32;
+    }
+
+    #syncStatus.sync-offline,
+    #syncStatus.sync-error {
+      color: #d65c65;
+    }
+
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .3; }
+    }
+
+    :root[data-theme="dark"] #syncStatus.sync-connected,
+    :root[data-theme="dark"] #syncStatus.sync-saved {
+      color: #8fd2b3;
+    }
+
+    :root[data-theme="dark"] #syncStatus.sync-syncing {
+      color: #f0c57e;
+    }
+
+    :root[data-theme="dark"] #syncStatus.sync-offline,
+    :root[data-theme="dark"] #syncStatus.sync-error {
+      color: #ff9ca3;
+    }
+
+    @media (max-width: 700px) {
+      #syncStatus {
+        padding: 7px 9px;
+        font-size: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #syncStatus.sync-syncing .sync-indicator-dot {
+        animation: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const indicator = document.createElement("div");
+  indicator.id = "syncStatus";
+  indicator.className = "sync-connecting";
+  indicator.setAttribute("role", "status");
+  indicator.setAttribute("aria-live", "polite");
+
+  indicator.innerHTML = `
+    <span class="sync-indicator-dot"></span>
+    <span class="sync-status-text">Connecting...</span>
+  `;
+
+  const header = document.querySelector(".dashboard-header");
+
+  if (header) {
+    const userEmail = $("userEmail");
+
+    if (userEmail && userEmail.parentElement) {
+      userEmail.parentElement.appendChild(indicator);
+    } else {
+      header.appendChild(indicator);
+    }
+  }
+}
+
+function setSyncStatus(status, message) {
+  initializeSyncIndicator();
+
+  const indicator = $("syncStatus");
+  if (!indicator) return;
+
+  const validStatuses = [
+    "connecting",
+    "connected",
+    "syncing",
+    "saved",
+    "offline",
+    "error"
+  ];
+
+  if (!validStatuses.includes(status)) return;
+
+  indicator.className = `sync-${status}`;
+
+  const text = indicator.querySelector(".sync-status-text");
+
+  const messages = {
+    connecting: "Connecting...",
+    connected: "Connected",
+    syncing: "Syncing...",
+    saved: "All changes saved",
+    offline: "Offline",
+    error: "Sync failed"
+  };
+
+  if (text) {
+    text.textContent = message || messages[status];
+  }
+}
+
+initializeSyncIndicator();
+
+window.addEventListener("online", () => {
+  if (remoteReady && sharedRef) {
+    setSyncStatus("syncing", "Reconnecting...");
+    saveToCloud();
+  } else {
+    setSyncStatus("connecting", "Reconnecting...");
+  }
+});
+
+window.addEventListener("offline", () => {
+  setSyncStatus("offline", "No internet connection");
+});
+
+
+// ========================================
 // FIREBASE CONFIGURATION
 // ========================================
 
@@ -499,10 +670,12 @@ async function saveToCloud() {
 
   if (savingToCloud) {
     cloudSavePending = true;
+    setSyncStatus("syncing");
     return;
   }
 
   savingToCloud = true;
+  setSyncStatus("syncing");
 
   try {
     do {
@@ -518,8 +691,17 @@ async function saveToCloud() {
 
     } while (cloudSavePending);
 
+    setSyncStatus(
+      navigator.onLine ? "saved" : "offline"
+    );
+
   } catch (error) {
     console.error("Cloud save error:", error);
+
+    setSyncStatus(
+      navigator.onLine ? "error" : "offline"
+    );
+
     showToast(
       "Unable to sync your data. Please check your internet connection.",
       "error",
@@ -706,6 +888,7 @@ function closeDashboard() {
   }
 
   setAuthMode("signin");
+  setSyncStatus("connecting", "Not connected");
 }
 
 if (logoutButton) {
@@ -730,6 +913,8 @@ if (logoutButton) {
 async function connectSharedData(user) {
   currentUser = user;
   remoteReady = false;
+
+  setSyncStatus("connecting");
 
   if (unsubscribeShared) {
     unsubscribeShared();
@@ -778,8 +963,14 @@ async function connectSharedData(user) {
         remoteReady = true;
         openDashboard(user.email);
 
+        setSyncStatus(
+          navigator.onLine ? "saved" : "offline"
+        );
+
       } catch (error) {
         console.error("Firestore data error:", error);
+
+        setSyncStatus("error");
 
         showAuthMessage(
           "Unable to load shared finance data. Please try again."
@@ -791,6 +982,7 @@ async function connectSharedData(user) {
       console.error("Firestore listener error:", error);
 
       remoteReady = false;
+      setSyncStatus("error");
 
       showAuthMessage(
         "Unable to access shared data. Please check Firestore Security Rules."
@@ -865,6 +1057,8 @@ async function initializeFirebase() {
 
   } catch (error) {
     console.error("Firebase initialization error:", error);
+
+    setSyncStatus("error");
 
     showAuthMessage(
       "Unable to connect to Firebase. Please check your configuration."
@@ -1002,7 +1196,6 @@ function animateDashboardNumber(element, targetValue) {
 
   const target = Number(targetValue || 0);
 
-  // Cancel the previous animation if the value changes again.
   if (element._numberAnimation) {
     cancelAnimationFrame(element._numberAnimation);
     element._numberAnimation = null;
@@ -1015,7 +1208,6 @@ function animateDashboardNumber(element, targetValue) {
   const reducedMotion = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Show the first value immediately.
   if (!element.dataset.currentValue) {
     element.textContent = formatRM(target);
     element.dataset.currentValue = String(target);
@@ -1037,7 +1229,6 @@ function animateDashboardNumber(element, targetValue) {
       1
     );
 
-    // Ease-out cubic animation.
     const easedProgress = 1 - Math.pow(1 - progress, 3);
 
     const current = currentValue +
@@ -1065,25 +1256,10 @@ function renderSummary() {
   const monthlyExpenses = getMonthlyExpenses();
   const unpaidCommitments = getUnpaidCommitments();
 
-  animateDashboardNumber(
-    $("currentBalance"),
-    balance
-  );
-
-  animateDashboardNumber(
-    $("monthlyIncome"),
-    monthlyIncome
-  );
-
-  animateDashboardNumber(
-    $("monthlyExpenses"),
-    monthlyExpenses
-  );
-
-  animateDashboardNumber(
-    $("unpaidCommitments"),
-    unpaidCommitments
-  );
+  animateDashboardNumber($("currentBalance"), balance);
+  animateDashboardNumber($("monthlyIncome"), monthlyIncome);
+  animateDashboardNumber($("monthlyExpenses"), monthlyExpenses);
+  animateDashboardNumber($("unpaidCommitments"), unpaidCommitments);
 
   $("dashboardOutstanding").textContent =
     formatRM(unpaidCommitments);
@@ -1312,8 +1488,6 @@ if (clearTransactionFilters) {
   });
 }
 
-
-// Delete transaction.
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-delete-transaction]");
   if (!button) return;
