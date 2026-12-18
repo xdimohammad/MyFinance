@@ -103,7 +103,6 @@ function initializeThemeControls() {
   applyTheme();
 }
 
-// Apply theme immediately to avoid a flash of the wrong theme.
 applyTheme();
 initializeThemeControls();
 
@@ -774,45 +773,123 @@ $("transactionForm").addEventListener("submit", function(event) {
 
 
 // ========================================
-// TRANSACTION TABLE
+// TRANSACTION FILTERS
 // ========================================
 
-function renderTransactions() {
-  const sorted = [...financeData.transactions].sort((a, b) =>
-    String(b.date || "").localeCompare(String(a.date || "")) ||
-    Number(b.id) - Number(a.id)
-  );
+const transactionSearch = $("transactionSearch");
+const transactionMonthFilter = $("transactionMonthFilter");
+const transactionTypeFilter = $("transactionTypeFilter");
+const transactionResultCount = $("transactionResultCount");
+const clearTransactionFilters = $("clearTransactionFilters");
 
+function getFilteredTransactions() {
+  const searchTerm = transactionSearch
+    ? transactionSearch.value.trim().toLowerCase()
+    : "";
+
+  const selectedMonth = transactionMonthFilter
+    ? transactionMonthFilter.value
+    : "";
+
+  const selectedType = transactionTypeFilter
+    ? transactionTypeFilter.value
+    : "all";
+
+  return [...financeData.transactions]
+    .filter(transaction => {
+      const description = String(
+        transaction.description || ""
+      ).toLowerCase();
+
+      const category = String(
+        transaction.category || ""
+      ).toLowerCase();
+
+      const matchesSearch =
+        !searchTerm ||
+        description.includes(searchTerm) ||
+        category.includes(searchTerm);
+
+      const matchesMonth =
+        !selectedMonth ||
+        String(transaction.date || "").startsWith(selectedMonth);
+
+      const matchesType =
+        selectedType === "all" ||
+        transaction.type === selectedType;
+
+      return matchesSearch && matchesMonth && matchesType;
+    })
+    .sort((a, b) =>
+      String(b.date || "").localeCompare(String(a.date || "")) ||
+      Number(b.id) - Number(a.id)
+    );
+}
+
+function renderTransactions() {
+  const filtered = getFilteredTransactions();
   const table = $("transactionTable");
 
-  if (!sorted.length) {
+  if (transactionResultCount) {
+    transactionResultCount.textContent =
+      `${filtered.length} ${filtered.length === 1 ? "transaction" : "transactions"}`;
+  }
+
+  if (!filtered.length) {
+    const hasAnyTransactions = financeData.transactions.length > 0;
+
     table.innerHTML = `
       <tr>
         <td colspan="6" class="empty-message">
-          No transactions recorded yet.
+          ${hasAnyTransactions
+            ? "No transactions match your filters."
+            : "No transactions recorded yet."}
         </td>
       </tr>
     `;
   } else {
-    table.innerHTML = sorted.map(t => `
+    table.innerHTML = filtered.map(t => `
       <tr>
-        <td>${escapeHTML(t.description)}</td>
-        <td>${escapeHTML(t.category)}</td>
-        <td>${escapeHTML(t.date)}</td>
-        <td>${escapeHTML(t.type)}</td>
-        <td class="${t.type === "income" ? "income-text" : "expense-text"}">
+        <td class="transaction-description">
+          <strong>${escapeHTML(t.description || "Untitled transaction")}</strong>
+        </td>
+
+        <td class="transaction-category">
+          ${escapeHTML(t.category || "Other")}
+        </td>
+
+        <td class="transaction-date">
+          ${escapeHTML(t.date || "—")}
+        </td>
+
+        <td>
+          <span class="transaction-type-badge ${t.type === "income" ? "income" : "expense"}">
+            ${t.type === "income" ? "Income" : "Expense"}
+          </span>
+        </td>
+
+        <td class="transaction-amount ${t.type === "income" ? "income-text" : "expense-text"}">
           ${t.type === "income" ? "+" : "−"}${formatRM(t.amount)}
         </td>
+
         <td>
-          <button class="delete-button"
+          <button type="button"
+            class="delete-button transaction-delete"
             data-delete-transaction="${t.id}"
-            title="Delete transaction">×</button>
+            title="Delete transaction"
+            aria-label="Delete transaction">×</button>
         </td>
       </tr>
     `).join("");
   }
 
-  const recent = sorted.slice(0, 5);
+  // Recent Transactions on Dashboard always shows all transactions.
+  const allSorted = [...financeData.transactions].sort((a, b) =>
+    String(b.date || "").localeCompare(String(a.date || "")) ||
+    Number(b.id) - Number(a.id)
+  );
+
+  const recent = allSorted.slice(0, 5);
 
   $("recentTransactions").innerHTML = recent.length
     ? recent.map(t => `
@@ -829,6 +906,35 @@ function renderTransactions() {
     : `<p class="empty-message">No transactions yet.</p>`;
 }
 
+
+// Search updates the transaction list immediately.
+if (transactionSearch) {
+  transactionSearch.addEventListener("input", renderTransactions);
+}
+
+// Month filter.
+if (transactionMonthFilter) {
+  transactionMonthFilter.addEventListener("change", renderTransactions);
+}
+
+// Income / Expense filter.
+if (transactionTypeFilter) {
+  transactionTypeFilter.addEventListener("change", renderTransactions);
+}
+
+// Reset all transaction filters.
+if (clearTransactionFilters) {
+  clearTransactionFilters.addEventListener("click", () => {
+    if (transactionSearch) transactionSearch.value = "";
+    if (transactionMonthFilter) transactionMonthFilter.value = "";
+    if (transactionTypeFilter) transactionTypeFilter.value = "all";
+
+    renderTransactions();
+  });
+}
+
+
+// Delete transaction.
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-delete-transaction]");
   if (!button) return;
@@ -1075,7 +1181,6 @@ document.addEventListener("change", event => {
   if (!commitment) return;
 
   if (checkbox.checked) {
-    // Mark as paid and automatically create an expense.
     commitment.paid = true;
 
     createCommitmentTransaction(commitment);
@@ -1083,7 +1188,6 @@ document.addEventListener("change", event => {
     saveData();
 
   } else {
-    // Mark as unpaid and remove its automatically created expense.
     commitment.paid = false;
 
     deleteCommitmentTransaction(commitment);
