@@ -883,7 +883,6 @@ function renderTransactions() {
     `).join("");
   }
 
-  // Recent Transactions on Dashboard always shows all transactions.
   const allSorted = [...financeData.transactions].sort((a, b) =>
     String(b.date || "").localeCompare(String(a.date || "")) ||
     Number(b.id) - Number(a.id)
@@ -906,23 +905,18 @@ function renderTransactions() {
     : `<p class="empty-message">No transactions yet.</p>`;
 }
 
-
-// Search updates the transaction list immediately.
 if (transactionSearch) {
   transactionSearch.addEventListener("input", renderTransactions);
 }
 
-// Month filter.
 if (transactionMonthFilter) {
   transactionMonthFilter.addEventListener("change", renderTransactions);
 }
 
-// Income / Expense filter.
 if (transactionTypeFilter) {
   transactionTypeFilter.addEventListener("change", renderTransactions);
 }
 
-// Reset all transaction filters.
 if (clearTransactionFilters) {
   clearTransactionFilters.addEventListener("click", () => {
     if (transactionSearch) transactionSearch.value = "";
@@ -946,8 +940,6 @@ document.addEventListener("click", event => {
   financeData.transactions =
     financeData.transactions.filter(t => Number(t.id) !== id);
 
-  // If this was an automatically generated commitment transaction,
-  // keep the commitment paid but clear its transaction reference.
   financeData.commitments.forEach(commitment => {
     if (Number(commitment.transactionId) === id) {
       commitment.transactionId = null;
@@ -1117,7 +1109,6 @@ function renderCommitments() {
 // ========================================
 
 function createCommitmentTransaction(commitment) {
-  // Prevent duplicate automatic transactions.
   const existingTransaction = financeData.transactions.find(t =>
     Number(t.id) === Number(commitment.transactionId) ||
     Number(t.sourceCommitmentId) === Number(commitment.id)
@@ -1147,7 +1138,6 @@ function createCommitmentTransaction(commitment) {
 function deleteCommitmentTransaction(commitment) {
   if (!commitment) return;
 
-  // Delete only the transaction created by this commitment.
   financeData.transactions = financeData.transactions.filter(t => {
     const matchesTransactionId =
       commitment.transactionId != null &&
@@ -1182,16 +1172,11 @@ document.addEventListener("change", event => {
 
   if (checkbox.checked) {
     commitment.paid = true;
-
     createCommitmentTransaction(commitment);
-
     saveData();
-
   } else {
     commitment.paid = false;
-
     deleteCommitmentTransaction(commitment);
-
     saveData();
   }
 });
@@ -1209,7 +1194,6 @@ document.addEventListener("click", event => {
 
   if (!confirm(`Delete "${commitment.name}"?`)) return;
 
-  // Also remove the automatic expense linked to this commitment.
   deleteCommitmentTransaction(commitment);
 
   financeData.commitments =
@@ -1220,18 +1204,45 @@ document.addEventListener("click", event => {
 
 
 // ========================================
-// EXPENSE PIE CHART
+// EXPENSE DONUT CHART — REDESIGNED
 // ========================================
 
+const expenseChartColors = [
+  "#476B8A",
+  "#70A98E",
+  "#E3B765",
+  "#9889C5",
+  "#DF858B",
+  "#69A6B7",
+  "#B69A72",
+  "#648E83",
+  "#8A9CB5",
+  "#C18DAD",
+  "#A3A66B",
+  "#D28F68",
+  "#7C8C9C"
+];
+
 function renderExpenseChart() {
+  const chart = $("expenseChart");
+  const legend = $("chartLegend");
+  const chartTotal = $("chartTotal");
+
+  if (!chart || !legend || !chartTotal) return;
+
   const expenses = getMonthlyTransactions()
     .filter(t => t.type === "expense");
 
   const categoryTotals = {};
 
-  expenses.forEach(t => {
-    categoryTotals[t.category] =
-      (categoryTotals[t.category] || 0) + Number(t.amount || 0);
+  expenses.forEach(transaction => {
+    const category = transaction.category || "Other";
+    const amount = Number(transaction.amount || 0);
+
+    if (amount > 0) {
+      categoryTotals[category] =
+        (categoryTotals[category] || 0) + amount;
+    }
   });
 
   const entries = Object.entries(categoryTotals)
@@ -1239,44 +1250,66 @@ function renderExpenseChart() {
 
   const total = sumAmounts(expenses);
 
-  $("chartTotal").textContent =
-    "RM " + Math.round(total).toLocaleString("en-MY");
+  chartTotal.textContent = formatRM(total);
 
-  const colors = [
-    "#476b8a", "#7bb59b", "#e7bd72", "#9d91c8",
-    "#e58e91", "#78a9b8", "#b8a07b", "#6c9c8b"
-  ];
+  if (total <= 0 || entries.length === 0) {
+    chart.style.background = "var(--track-bg)";
+    chart.classList.add("is-empty");
 
-  if (total === 0) {
-    $("expenseChart").style.background = "#edf0f4";
-    $("chartLegend").innerHTML =
-      `<p class="empty-message">No expenses recorded this month.</p>`;
+    legend.innerHTML = `
+      <div class="chart-empty-state">
+        <span class="chart-empty-icon">◌</span>
+        <strong>No expenses yet</strong>
+        <small>Your expense breakdown will appear here.</small>
+      </div>
+    `;
+
     return;
   }
+
+  chart.classList.remove("is-empty");
 
   let position = 0;
 
   const segments = entries.map(([category, amount], index) => {
     const start = position;
-    position += amount / total * 100;
-    return `${colors[index % colors.length]} ${start}% ${position}%`;
+    position += (amount / total) * 100;
+
+    const color =
+      expenseChartColors[index % expenseChartColors.length];
+
+    return `${color} ${start}% ${position}%`;
   });
 
-  $("expenseChart").style.background =
-    `conic-gradient(${segments.join(",")})`;
+  chart.style.background =
+    `conic-gradient(${segments.join(", ")})`;
 
-  $("chartLegend").innerHTML = entries.map(
-    ([category, amount], index) => `
+  legend.innerHTML = entries.map(([category, amount], index) => {
+    const percentage = (amount / total) * 100;
+    const color =
+      expenseChartColors[index % expenseChartColors.length];
+
+    return `
       <div class="legend-item">
-        <span class="legend-name">
-          <i class="legend-dot"
-            style="background:${colors[index % colors.length]}"></i>
-          ${escapeHTML(category)}
-        </span>
-        <strong>${formatRM(amount)}</strong>
+        <div class="legend-main">
+          <span class="legend-name">
+            <i class="legend-dot" style="background:${color}"></i>
+            <span class="legend-category">${escapeHTML(category)}</span>
+          </span>
+
+          <div class="legend-details">
+            <strong class="legend-amount">${formatRM(amount)}</strong>
+            <span class="legend-percentage">${percentage.toFixed(1)}%</span>
+          </div>
+        </div>
+
+        <div class="legend-progress-track">
+          <div class="legend-progress-fill"
+            style="width:${percentage}%;background:${color}"></div>
+        </div>
       </div>
-    `
-  ).join("");
+    `;
+  }).join("");
 }
 
 
@@ -1338,10 +1371,7 @@ function renderFinancialReports() {
   const entries = Object.entries(categoryTotals)
     .sort((a, b) => b[1] - a[1]);
 
-  const colors = [
-    "#476b8a", "#7bb59b", "#e7bd72", "#9d91c8",
-    "#e58e91", "#78a9b8", "#b8a07b", "#6c9c8b"
-  ];
+  const colors = expenseChartColors;
 
   if (!entries.length) {
     $("reportExpenseBreakdown").innerHTML = `
@@ -1581,7 +1611,6 @@ document.addEventListener("click", event => {
 
 // ========================================
 // SAVINGS — KWSP & ASB
-// Uses the existing HTML savingsView
 // ========================================
 
 function renderSavings() {
@@ -1640,9 +1669,6 @@ function renderSavings() {
     `;
 }
 
-
-// Savings form already exists in HTML.
-
 $("savingsForm").addEventListener("submit", function(event) {
   event.preventDefault();
 
@@ -1677,9 +1703,6 @@ $("savingsForm").addEventListener("submit", function(event) {
 
   alert("Savings recorded successfully!");
 });
-
-
-// Delete savings record.
 
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-delete-savings]");
@@ -1732,11 +1755,6 @@ function showPage(pageName) {
   if (pageName === "budgets") renderBudgets();
   if (pageName === "savings") renderSavings();
 }
-
-
-// ========================================
-// NAVIGATION EVENTS
-// ========================================
 
 document.querySelectorAll(".nav-link").forEach(button => {
   button.addEventListener("click", function() {
