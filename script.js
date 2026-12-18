@@ -8,6 +8,266 @@ const $ = id => document.getElementById(id);
 
 
 // ========================================
+// ELEGANT NOTIFICATIONS
+// ========================================
+
+function initializeNotifications() {
+  if ($("notificationContainer")) return;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #notificationContainer {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: min(370px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+
+    .app-notification {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px 16px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 12px 35px rgba(0,0,0,.13);
+      pointer-events: auto;
+      animation: notificationEnter .3s ease forwards;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .app-notification.removing {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+
+    .notification-icon {
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .notification-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notification-title {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .notification-message {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .notification-close {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .notification-close:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .app-notification.success .notification-icon {
+      color: #25845f;
+      background: #e8f4ee;
+    }
+
+    .app-notification.error .notification-icon {
+      color: #d65c65;
+      background: #fbecee;
+    }
+
+    .app-notification.warning .notification-icon {
+      color: #c28a32;
+      background: #fbf3e6;
+    }
+
+    .app-notification.info .notification-icon {
+      color: #476b8a;
+      background: #eaf0f6;
+    }
+
+    :root[data-theme="dark"] .app-notification {
+      box-shadow: 0 12px 35px rgba(0,0,0,.32);
+    }
+
+    :root[data-theme="dark"] .app-notification.success .notification-icon {
+      color: #8fd2b3;
+      background: #203e36;
+    }
+
+    :root[data-theme="dark"] .app-notification.error .notification-icon {
+      color: #ff9ca3;
+      background: #472d36;
+    }
+
+    :root[data-theme="dark"] .app-notification.warning .notification-icon {
+      color: #f0c57e;
+      background: #443a2b;
+    }
+
+    :root[data-theme="dark"] .app-notification.info .notification-icon {
+      color: #9fc5e8;
+      background: #293e53;
+    }
+
+    @keyframes notificationEnter {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 700px) {
+      #notificationContainer {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+      }
+
+      .app-notification {
+        padding: 13px 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .app-notification {
+        animation: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const container = document.createElement("div");
+  container.id = "notificationContainer";
+  container.setAttribute("aria-live", "polite");
+  container.setAttribute("aria-relevant", "additions");
+  document.body.appendChild(container);
+}
+
+function showToast(message, type = "success", duration = 3500) {
+  initializeNotifications();
+
+  const container = $("notificationContainer");
+  if (!container) return;
+
+  const settings = {
+    success: {
+      title: "Success",
+      icon: "✓"
+    },
+    error: {
+      title: "Something went wrong",
+      icon: "!"
+    },
+    warning: {
+      title: "Please check",
+      icon: "!"
+    },
+    info: {
+      title: "Information",
+      icon: "i"
+    }
+  };
+
+  const selected = settings[type] || settings.info;
+
+  const notification = document.createElement("div");
+  notification.className = `app-notification ${type}`;
+  notification.setAttribute(
+    "role",
+    type === "error" ? "alert" : "status"
+  );
+
+  const icon = document.createElement("span");
+  icon.className = "notification-icon";
+  icon.textContent = selected.icon;
+
+  const content = document.createElement("div");
+  content.className = "notification-content";
+
+  const title = document.createElement("strong");
+  title.className = "notification-title";
+  title.textContent = selected.title;
+
+  const text = document.createElement("span");
+  text.className = "notification-message";
+  text.textContent = message;
+
+  content.append(title, text);
+
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "notification-close";
+  closeButton.textContent = "×";
+  closeButton.setAttribute("aria-label", "Dismiss notification");
+
+  notification.append(icon, content, closeButton);
+  container.appendChild(notification);
+
+  const removeNotification = () => {
+    if (!notification.isConnected) return;
+
+    notification.classList.add("removing");
+
+    setTimeout(() => {
+      notification.remove();
+    }, 250);
+  };
+
+  closeButton.addEventListener("click", removeNotification);
+
+  if (duration > 0) {
+    setTimeout(removeNotification, duration);
+  }
+
+  while (container.children.length > 4) {
+    container.firstElementChild.remove();
+  }
+}
+
+initializeNotifications();
+
+
+// ========================================
 // THEME SETTINGS
 // ========================================
 
@@ -170,7 +430,7 @@ if ($("commitmentDueDate")) {
 // ========================================
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBiMDV1FxukGu1lnQwifrxcsPjCk0uSp48",
+  apiKey: "AIzaSyBiMDV1FxukGu1lnQwifrxcsPjC0uSp48",
   authDomain: "myfinance-1ae0f.firebaseapp.com",
   projectId: "myfinance-1ae0f",
   storageBucket: "myfinance-1ae0f.firebasestorage.app",
@@ -272,7 +532,11 @@ async function saveToCloud() {
 
   } catch (error) {
     console.error("Cloud save error:", error);
-    alert("Unable to sync your data. Please check your internet connection.");
+    showToast(
+      "Unable to sync your data. Please check your internet connection.",
+      "error",
+      5000
+    );
   } finally {
     savingToCloud = false;
   }
@@ -420,9 +684,10 @@ logoutButton.addEventListener("click", async () => {
 
   try {
     await firebaseFunctions.signOut(firebaseAuth);
+    showToast("You have signed out successfully.", "success");
   } catch (error) {
     console.error("Sign out error:", error);
-    alert("Unable to sign out. Please try again.");
+    showToast("Unable to sign out. Please try again.", "error");
   }
 });
 
@@ -749,7 +1014,7 @@ $("transactionForm").addEventListener("submit", function(event) {
   const description = $("transactionDescription").value.trim();
 
   if (!description || !date || !Number.isFinite(amount) || amount <= 0) {
-    alert("Please enter valid transaction details.");
+    showToast("Please enter valid transaction details.", "warning");
     return;
   }
 
@@ -768,7 +1033,7 @@ $("transactionForm").addEventListener("submit", function(event) {
   $("transactionDate").value = localDate(today);
   updateCategoryOptions();
 
-  alert("Transaction added successfully!");
+  showToast("Transaction added successfully!", "success");
 });
 
 
@@ -947,6 +1212,7 @@ document.addEventListener("click", event => {
   });
 
   saveData();
+  showToast("Transaction deleted successfully.", "success");
 });
 
 
@@ -976,7 +1242,7 @@ $("commitmentForm").addEventListener("submit", function(event) {
   const due = $("commitmentDueDate").value;
 
   if (!name || !due || !Number.isFinite(amount) || amount <= 0) {
-    alert("Please enter valid commitment details.");
+    showToast("Please enter valid commitment details.", "warning");
     return;
   }
 
@@ -988,7 +1254,11 @@ $("commitmentForm").addEventListener("submit", function(event) {
   );
 
   if (duplicate) {
-    alert("This commitment already exists for this month. Delete the old record before adding it again.");
+    showToast(
+      "This commitment already exists for this month. Delete the old record before adding it again.",
+      "warning",
+      5000
+    );
     return;
   }
 
@@ -1009,7 +1279,7 @@ $("commitmentForm").addEventListener("submit", function(event) {
 
   populateCommitmentCategories();
 
-  alert("Monthly commitment added successfully!");
+  showToast("Monthly commitment added successfully!", "success");
 });
 
 
@@ -1174,10 +1444,12 @@ document.addEventListener("change", event => {
     commitment.paid = true;
     createCommitmentTransaction(commitment);
     saveData();
+    showToast(`${commitment.name} marked as paid.`, "success");
   } else {
     commitment.paid = false;
     deleteCommitmentTransaction(commitment);
     saveData();
+    showToast(`${commitment.name} marked as unpaid.`, "info");
   }
 });
 
@@ -1194,12 +1466,15 @@ document.addEventListener("click", event => {
 
   if (!confirm(`Delete "${commitment.name}"?`)) return;
 
+  const deletedName = commitment.name;
+
   deleteCommitmentTransaction(commitment);
 
   financeData.commitments =
     financeData.commitments.filter(c => Number(c.id) !== id);
 
   saveData();
+  showToast(`${deletedName} deleted successfully.`, "success");
 });
 
 
@@ -1564,7 +1839,7 @@ $("budgetForm").addEventListener("submit", function(event) {
   const month = $("budgetMonth").value || currentMonth;
 
   if (!category || !Number.isFinite(amount) || amount <= 0) {
-    alert("Please enter a valid budget amount.");
+    showToast("Please enter a valid budget amount.", "warning");
     return;
   }
 
@@ -1576,7 +1851,7 @@ $("budgetForm").addEventListener("submit", function(event) {
 
   if (existingBudget) {
     existingBudget.amount = amount;
-    alert("Budget updated successfully!");
+    showToast("Budget updated successfully!", "success");
   } else {
     financeData.budgets.push({
       id: Date.now(),
@@ -1585,7 +1860,7 @@ $("budgetForm").addEventListener("submit", function(event) {
       month
     });
 
-    alert("Budget saved successfully!");
+    showToast("Budget saved successfully!", "success");
   }
 
   $("budgetAmount").value = "";
@@ -1606,6 +1881,7 @@ document.addEventListener("click", event => {
     financeData.budgets.filter(budget => budget.id !== id);
 
   saveData();
+  showToast("Budget deleted successfully.", "success");
 });
 
 
@@ -1679,12 +1955,12 @@ $("savingsForm").addEventListener("submit", function(event) {
     $("savingsDescription").value.trim() || "Savings contribution";
 
   if (!date || !Number.isFinite(amount) || amount <= 0) {
-    alert("Please enter valid savings details.");
+    showToast("Please enter valid savings details.", "warning");
     return;
   }
 
   if (!["KWSP", "ASB"].includes(category)) {
-    alert("Please select a valid savings category.");
+    showToast("Please select a valid savings category.", "warning");
     return;
   }
 
@@ -1701,7 +1977,7 @@ $("savingsForm").addEventListener("submit", function(event) {
   this.reset();
   $("savingsDate").value = localDate(today);
 
-  alert("Savings recorded successfully!");
+  showToast("Savings recorded successfully!", "success");
 });
 
 document.addEventListener("click", event => {
@@ -1716,6 +1992,7 @@ document.addEventListener("click", event => {
     financeData.savings.filter(s => s.id !== id);
 
   saveData();
+  showToast("Savings record deleted successfully.", "success");
 });
 
 
