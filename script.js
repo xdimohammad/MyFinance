@@ -190,22 +190,10 @@ function showToast(message, type = "success", duration = 3500) {
   if (!container) return;
 
   const settings = {
-    success: {
-      title: "Success",
-      icon: "✓"
-    },
-    error: {
-      title: "Something went wrong",
-      icon: "!"
-    },
-    warning: {
-      title: "Please check",
-      icon: "!"
-    },
-    info: {
-      title: "Information",
-      icon: "i"
-    }
+    success: { title: "Success", icon: "✓" },
+    error: { title: "Something went wrong", icon: "!" },
+    warning: { title: "Please check", icon: "!" },
+    info: { title: "Information", icon: "i" }
   };
 
   const selected = settings[type] || settings.info;
@@ -1006,23 +994,102 @@ function getUnpaidCommitments(month = currentMonth) {
 
 
 // ========================================
-// DASHBOARD SUMMARY
+// DASHBOARD SUMMARY — ANIMATED NUMBERS
 // ========================================
+
+function animateDashboardNumber(element, targetValue) {
+  if (!element) return;
+
+  const target = Number(targetValue || 0);
+
+  // Cancel the previous animation if the value changes again.
+  if (element._numberAnimation) {
+    cancelAnimationFrame(element._numberAnimation);
+    element._numberAnimation = null;
+  }
+
+  const currentValue = Number(
+    element.dataset.currentValue ?? target
+  );
+
+  const reducedMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Show the first value immediately.
+  if (!element.dataset.currentValue) {
+    element.textContent = formatRM(target);
+    element.dataset.currentValue = String(target);
+    return;
+  }
+
+  if (reducedMotion || currentValue === target) {
+    element.textContent = formatRM(target);
+    element.dataset.currentValue = String(target);
+    return;
+  }
+
+  const duration = 650;
+  const startTime = performance.now();
+
+  function updateNumber(timestamp) {
+    const progress = Math.min(
+      (timestamp - startTime) / duration,
+      1
+    );
+
+    // Ease-out cubic animation.
+    const easedProgress = 1 - Math.pow(1 - progress, 3);
+
+    const current = currentValue +
+      (target - currentValue) * easedProgress;
+
+    element.textContent = formatRM(current);
+
+    if (progress < 1) {
+      element._numberAnimation =
+        requestAnimationFrame(updateNumber);
+    } else {
+      element.textContent = formatRM(target);
+      element.dataset.currentValue = String(target);
+      element._numberAnimation = null;
+    }
+  }
+
+  element._numberAnimation =
+    requestAnimationFrame(updateNumber);
+}
 
 function renderSummary() {
   const balance = getIncome() - getExpenses();
+  const monthlyIncome = getMonthlyIncome();
+  const monthlyExpenses = getMonthlyExpenses();
+  const unpaidCommitments = getUnpaidCommitments();
 
-  $("currentBalance").textContent = formatRM(balance);
-  $("monthlyIncome").textContent = formatRM(getMonthlyIncome());
-  $("monthlyExpenses").textContent = formatRM(getMonthlyExpenses());
-  $("unpaidCommitments").textContent =
-    formatRM(getUnpaidCommitments());
+  animateDashboardNumber(
+    $("currentBalance"),
+    balance
+  );
+
+  animateDashboardNumber(
+    $("monthlyIncome"),
+    monthlyIncome
+  );
+
+  animateDashboardNumber(
+    $("monthlyExpenses"),
+    monthlyExpenses
+  );
+
+  animateDashboardNumber(
+    $("unpaidCommitments"),
+    unpaidCommitments
+  );
 
   $("dashboardOutstanding").textContent =
-    formatRM(getUnpaidCommitments());
+    formatRM(unpaidCommitments);
 
   $("fullOutstanding").textContent =
-    formatRM(getUnpaidCommitments());
+    formatRM(unpaidCommitments);
 }
 
 
