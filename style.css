@@ -30,6 +30,8 @@
   --track-bg: #edf0f4;
   --focus-ring: rgba(54,85,116,.1);
   --card-shadow: 0 7px 24px rgba(31,48,75,.045);
+  --success-soft: #e8f4ee;
+  --success-text: #25845f;
 }
 
 :root[data-theme="dark"] {
@@ -39,7 +41,7 @@
   --green: #65c99c;
   --background: #111923;
   --text: #e6edf5;
-  --muted: #9baabd;
+  --muted: #a6b4c5;
   --border: #344255;
   --white: #1c2735;
   --red: #f08089;
@@ -61,6 +63,8 @@
   --track-bg: #344255;
   --focus-ring: rgba(145,171,200,.16);
   --card-shadow: 0 8px 26px rgba(0,0,0,.16);
+  --success-soft: #203e36;
+  --success-text: #8fd2b3;
 }
 
 * {
@@ -1341,7 +1345,7 @@ textarea {
   line-height: 1.6;
 }
 
-/* DARK MODE REFINEMENTS */
+/* DARK MODE ENHANCEMENTS */
 
 :root[data-theme="dark"] .login-page {
   background:
@@ -1433,6 +1437,220 @@ textarea {
 :root[data-theme="dark"] .commitment-history-note {
   background: var(--accent-soft);
   color: var(--accent-text);
+}
+
+/* DARK MODE: FORM CONTROLS */
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #8799ad;
+  opacity: 1;
+}
+
+:root[data-theme="dark"] select option {
+  background: #1c2735;
+  color: #e6edf5;
+}
+
+:root[data-theme="dark"] input:-webkit-autofill,
+:root[data-theme="dark"] input:-webkit-autofill:hover,
+:root[data-theme="dark"] input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #e6edf5;
+  box-shadow: 0 0 0 1000px #182331 inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+:root[data-theme="dark"] .theme-select {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .form-group input:focus,
+:root[data-theme="dark"] .form-group select:focus,
+:root[data-theme="dark"] .form-group textarea:focus,
+:root[data-theme="dark"] .theme-select:focus {
+  border-color: #91abc8;
+  box-shadow: 0 0 0 3px rgba(145,171,200,.18);
+}
+
+/* DARK MODE: NAVIGATION */
+
+:root[data-theme="dark"] .nav-link {
+  color: #a6b4c5;
+}
+
+:root[data-theme="dark"] .nav-link:hover,
+:root[data-theme="dark"] .nav-link.active {
+  color: #e6edf5;
+  background: #2a394c;
+}
+
+:root[data-theme="dark"] .user-avatar {
+  background: #2a394c;
+  color: #e6edf5;
+}
+
+:root[data-theme="dark"] #logoutButton:hover {
+  background: #2a394c;
+  color: #e6edf5;
+}
+
+/* DARK MODE: TABLES */
+
+:root[data-theme="dark"] .data-table th {
+  color: #a6b4c5;
+  border-color: #344255;
+}
+
+:root[data-theme="dark"] .data-table td {
+  color: #c0ccda;
+  border-color: #344255;
+}
+
+:root[data-theme="dark"] .transaction-table td:first-child {
+  color: #e6edf5;
+}
+
+:root[data-theme="dark"] .transaction-table td:nth-child(2) {
+  color: #c0ccda;
+}
+
+:root[data-theme="dark"] .data-table tbody tr:hover,
+:root[data-theme="dark"] .transaction-table tbody tr:hover {
+  background: #29394b;
+}
+
+/* DARK MODE: COMMITMENTS */
+
+:root[data-theme="dark"] .commitment-item {
+  background: #202d3d;
+  border-color: #344255;
+}
+
+:root[data-theme="dark"] .commitment-item:hover {
+  background: #2a394c;
+  border-color: #4a6079;
+}
+
+:root[data-theme="dark"] .commitment-info strong,
+:root[data-theme="dark"] .commitment-amount {
+  color: #e0e9f3;
+}
+
+:root[data-theme="dark"] .commitment-item.paid .commitment-info strong {
+  color: #9baabd;
+}
+
+:root[data-theme="dark"] .commitment-total {
+  border-color: #344255;
+}
+
+/* DARK MODE: CHART AND REPORTS */
+
+:root[data-theme="dark"] .expense-chart {
+  background: #344255;
+}
+
+:root[data-theme="dark"] .expense-chart::before {
+  background: #1c2735;
+}
+
+:root[data-theme="dark"] .chart-center strong,
+:root[data-theme="dark"] .legend-item strong,
+:root[data-theme="dark"] .comparison-label strong {
+  color: #e6edf5;
+}
+
+:root[data-theme="dark"] .legend-name {
+  color: #bdc9d8;
+}
+
+:root[data-theme="dark"] .comparison-track,
+:root[data-theme="dark"] .budget-progress-track {
+  background: #344255;
+}
+
+/* DARK MODE: BUDGETS AND SAVINGS */
+
+:root[data-theme="dark"] .budget-item {
+  background: #1c2735;
+  border-color: #344255;
+}
+
+:root[data-theme="dark"] .budget-item-info strong,
+:root[data-theme="dark"] .budget-item-amount,
+:root[data-theme="dark"] .budget-item-footer strong {
+  color: #e6edf5;
+}
+
+:root[data-theme="dark"] .budget-item-footer {
+  color: #a6b4c5;
+}
+
+:root[data-theme="dark"] .budget-status.safe {
+  color: #8fd2b3;
+}
+
+:root[data-theme="dark"] .budget-status.warning {
+  color: #f0c57e;
+}
+
+:root[data-theme="dark"] .budget-status.danger {
+  color: #ff9ca3;
+}
+
+/* DARK MODE: HOVER AND FOCUS */
+
+:root[data-theme="dark"] .text-button:hover,
+:root[data-theme="dark"] .budget-delete-button:hover {
+  filter: brightness(1.2);
+}
+
+:root[data-theme="dark"] button:focus-visible {
+  outline: 2px solid #91abc8;
+  outline-offset: 3px;
+}
+
+:root[data-theme="dark"] .recent-item {
+  border-color: #344255;
+}
+
+:root[data-theme="dark"] .header-date {
+  background: #1c2735;
+  border-color: #344255;
+  box-shadow: 0 4px 14px rgba(0,0,0,.16);
+}
+
+/* DARK MODE: SCROLLBAR */
+
+:root[data-theme="dark"] * {
+  scrollbar-color: #52647a #1c2735;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #1c2735;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #52647a;
+  border: 2px solid #1c2735;
+  border-radius: 20px;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #71869f;
 }
 
 /* TABLET */
